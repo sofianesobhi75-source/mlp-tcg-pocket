@@ -36,7 +36,7 @@ export function mountEdge(container, { pack, onNext }) {
     const wrapper = document.createElement('div');
     wrapper.className = 'edge-card';
     wrapper.style.setProperty('--i', String(i));
-    wrapper.appendChild(createCardBackElement());
+    wrapper.appendChild(createCardBackElement(pack.cards[i]));
     stack.appendChild(wrapper);
   }
 

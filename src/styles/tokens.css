@@ -1,21 +1,22 @@
-/* Tokens de design — MLP TCG Pocket */
+/* Tokens de design — MLP TCG Pocket (esthétique nacrée Pokémon TCG Pocket) */
 :root {
-  --cloud: #f3f0ff;
-  --cloud-deep: #e8e2fa;
+  --cloud: #f2f4ff;
+  --cloud-deep: #e3e0f8;
   --white: #ffffff;
-  --twilight: #2b1f57;
-  --twilight-soft: #5c5086;
-  --twilight-line: rgba(43, 31, 87, 0.12);
-  --pinkie: #e8559a;
-  --pinkie-deep: #c93b7e;
-  --sky: #4cb8e6;
-  --crown: #e9b52f;
-  --crown-soft: #fff5d6;
-  --mint: #6fd6b5;
-  --mint-deep: #1e8767;
-  --slot: #dcd6ee;
-  --night: #160e2e;
-  --night-soft: #25194b;
+  --surface-pearl: linear-gradient(180deg, #ffffff 0%, #f6f4ff 100%);
+  --twilight: #261b52;
+  --twilight-soft: #5b5282;
+  --twilight-line: rgba(38, 27, 82, 0.11);
+  --pinkie: #e84b93;
+  --pinkie-deep: #c93377;
+  --sky: #34aee0;
+  --crown: #eab528;
+  --crown-soft: #fff4cf;
+  --mint: #5dd3ac;
+  --mint-deep: #187a5b;
+  --slot: #dad5ef;
+  --night: #120c29;
+  --night-soft: #23184a;
 
   /* Typographie */
   --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
@@ -24,21 +25,37 @@
   /* Rayons hiérarchisés */
   --radius-card: 10px;
   --radius-pill: 999px;
-  --radius-sheet: 24px;
+  --radius-panel: 22px;
+  --radius-sheet: 26px;
   --radius-device: 44px;
 
-  /* Ombres */
-  --shadow-card: 0 4px 12px rgba(43, 31, 87, 0.12);
-  --shadow-lift: 0 12px 28px rgba(43, 31, 87, 0.18);
-  --shadow-nav: 0 -4px 20px rgba(43, 31, 87, 0.08);
-  --shadow-cta: 0 8px 20px rgba(232, 85, 154, 0.36);
+  /* Ombres douces néomorphiques façon TCG Pocket */
+  --shadow-card: 0 4px 12px rgba(38, 27, 82, 0.14);
+  --shadow-pearl:
+    0 10px 24px rgba(38, 27, 82, 0.08),
+    0 2px 0 rgba(208, 200, 240, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+  --shadow-lift: 0 14px 32px rgba(38, 27, 82, 0.2);
+  --shadow-nav: 0 -6px 26px rgba(38, 27, 82, 0.12);
+  --shadow-cta:
+    0 10px 24px rgba(232, 75, 147, 0.4),
+    0 3px 0 #b8296c,
+    0 1px 0 rgba(255, 255, 255, 0.48) inset;
 
   /* Couleurs par rareté */
-  --rarity-r: #6b72a8;
-  --rarity-sr: #4cb8e6;
-  --rarity-ssr: #b056d8;
-  --rarity-ur: #e8559a;
-  --rarity-lr: #e9b52f;
+  --rarity-r: #6670a8;
+  --rarity-sr: #2fa9dc;
+  --rarity-ssr: #ac51d6;
+  --rarity-ur: #e84b93;
+  --rarity-lr: #e3a715;
+
+  /* Couleurs des 6 types de cartes */
+  --type-character: #7c4dff;
+  --type-main: #e84b93;
+  --type-event: #29a3dc;
+  --type-item: #e59424;
+  --type-scene: #2bae82;
+  --type-story: #b04ae0;
 
   /* Espacements */
   --nav-height: 76px;

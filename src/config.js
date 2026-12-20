@@ -1,5 +1,5 @@
 /**
- * Constantes centrales de gameplay, d'économie et de normalisation.
+ * Constantes centrales de gameplay, d'économie, de types et de normalisation.
  * Aucune dépendance à l'environnement navigateur ou Vite.
  */
 
@@ -11,6 +11,92 @@ const RARITY_LABELS = Object.freeze({
   SSR: 'Super Super Rare',
   UR: 'Ultra Rare',
   LR: 'Legendary Rare',
+});
+
+const CARD_TYPE_ORDER = Object.freeze([
+  'Character',
+  'Main Character',
+  'Event',
+  'Item',
+  'Scene',
+  'Story',
+]);
+
+const CARD_TYPES = Object.freeze({
+  Character: Object.freeze({
+    id: 'Character',
+    label: 'Personnage',
+    plural: 'Personnages',
+    color: '#7C4DFF',
+  }),
+  'Main Character': Object.freeze({
+    id: 'Main Character',
+    label: 'Héroïne',
+    plural: 'Héroïnes',
+    color: '#E84B93',
+  }),
+  Event: Object.freeze({
+    id: 'Event',
+    label: 'Événement',
+    plural: 'Événements',
+    color: '#29A3DC',
+  }),
+  Item: Object.freeze({
+    id: 'Item',
+    label: 'Objet',
+    plural: 'Objets',
+    color: '#E59424',
+  }),
+  Scene: Object.freeze({
+    id: 'Scene',
+    label: 'Scène',
+    plural: 'Scènes',
+    color: '#2BAE82',
+    backType: 'scene',
+  }),
+  Story: Object.freeze({
+    id: 'Story',
+    label: 'Histoire',
+    plural: 'Histoires',
+    color: '#B04AE0',
+    landscape: true,
+  }),
+});
+
+const TYPE_ALIASES = Object.freeze({
+  character: 'Character',
+  personnage: 'Character',
+  'main character': 'Main Character',
+  maincharacter: 'Main Character',
+  hero: 'Main Character',
+  heroine: 'Main Character',
+  héroïne: 'Main Character',
+  event: 'Event',
+  événement: 'Event',
+  evenement: 'Event',
+  item: 'Item',
+  objet: 'Item',
+  scene: 'Scene',
+  scène: 'Scene',
+  story: 'Story',
+  histoire: 'Story',
+});
+
+const SUBTYPE_LABELS = Object.freeze({
+  Unicorn: 'Licorne',
+  Pegasus: 'Pégase',
+  'Earth Pony': 'Poney terrestre',
+  Alicorn: 'Alicorne',
+  Pet: 'Compagnon',
+  Dragon: 'Dragon',
+  Everyday: 'Quotidien',
+  Turtle: 'Tortue',
+  Rabbit: 'Lapin',
+  Dog: 'Chien',
+  Cat: 'Chat',
+  Owl: 'Hibou',
+  Crocodile: 'Crocodile',
+  Phoenix: 'Phénix',
 });
 
 const SLOT_RATES = Object.freeze([
@@ -91,25 +177,115 @@ const RARITY_ALIASES = Object.freeze({
 
 const KNOWN_SETS = Object.freeze({
   bp01: Object.freeze({
+    code: 'BP01',
     name: 'BP01 · Fantasy Wonderland',
+    shortTitle: 'Fantasy Wonderland',
+    subtitle: 'Première extension officielle',
+    category: 'Extensions principales',
     hue: 272,
     packFile: 'BP01-a2.webp',
+    coverCardFile: '※BP01-RR01.webp',
     order: 1,
   }),
-  bp02: Object.freeze({ name: 'BP02 · Série 2', hue: 332, order: 2 }),
-  sd01: Object.freeze({ name: 'SD01 · Collection Starter', hue: 202, order: 3 }),
-  pr: Object.freeze({ name: 'PR · Cartes Promo', hue: 44, order: 4 }),
-  sd01a: Object.freeze({ name: 'SD01A · Twilight Sparkle', hue: 268, order: 5 }),
-  sd01b: Object.freeze({ name: 'SD01B · Fluttershy', hue: 52, order: 6 }),
-  sd01c: Object.freeze({ name: 'SD01C · Pinkie Pie', hue: 336, order: 7 }),
-  sd01d: Object.freeze({ name: 'SD01D · Applejack', hue: 28, order: 8 }),
-  sd01e: Object.freeze({ name: 'SD01E · Rainbow Dash', hue: 198, order: 9 }),
-  sd01f: Object.freeze({ name: 'SD01F · Rarity', hue: 232, order: 10 }),
+  bp02: Object.freeze({
+    code: 'BP02',
+    name: 'BP02 · Discord!!!',
+    shortTitle: 'Discord!!!',
+    subtitle: 'Extension Chaos & Harmonie',
+    category: 'Extensions principales',
+    hue: 342,
+    coverCardFile: 'BP02-SR08.webp',
+    order: 2,
+  }),
+  sd01: Object.freeze({
+    code: 'SD01',
+    name: 'SD01 · Friendships Begin',
+    shortTitle: 'Friendships Begin',
+    subtitle: 'Collection d’initiation complète',
+    category: 'Collections spéciales',
+    hue: 204,
+    coverCardFile: '※SD01-RR01.webp',
+    order: 3,
+  }),
+  pr: Object.freeze({
+    code: 'PR',
+    name: 'PR · Édition Promo',
+    shortTitle: 'Édition Promo',
+    subtitle: 'Cartes trophées & événements',
+    category: 'Collections spéciales',
+    hue: 42,
+    coverCardFile: '※PR07.webp',
+    order: 4,
+  }),
+  sd01a: Object.freeze({
+    code: 'SD01A',
+    name: 'SD01A · Twilight Sparkle',
+    shortTitle: 'Twilight Sparkle',
+    subtitle: 'Booster Héroïne · Magie',
+    category: 'Boosters Héroïnes (Mane 6)',
+    hue: 268,
+    coverCardFile: 'SD01-RR01.webp',
+    order: 5,
+  }),
+  sd01b: Object.freeze({
+    code: 'SD01B',
+    name: 'SD01B · Fluttershy',
+    shortTitle: 'Fluttershy',
+    subtitle: 'Booster Héroïne · Bonté',
+    category: 'Boosters Héroïnes (Mane 6)',
+    hue: 142,
+    coverCardFile: 'SD01-RR02.webp',
+    order: 6,
+  }),
+  sd01c: Object.freeze({
+    code: 'SD01C',
+    name: 'SD01C · Pinkie Pie',
+    shortTitle: 'Pinkie Pie',
+    subtitle: 'Booster Héroïne · Rire',
+    category: 'Boosters Héroïnes (Mane 6)',
+    hue: 332,
+    coverCardFile: 'SD01-RR03.webp',
+    order: 7,
+  }),
+  sd01d: Object.freeze({
+    code: 'SD01D',
+    name: 'SD01D · Applejack',
+    shortTitle: 'Applejack',
+    subtitle: 'Booster Héroïne · Honnêteté',
+    category: 'Boosters Héroïnes (Mane 6)',
+    hue: 28,
+    coverCardFile: 'SD01-RR04.webp',
+    order: 8,
+  }),
+  sd01e: Object.freeze({
+    code: 'SD01E',
+    name: 'SD01E · Rainbow Dash',
+    shortTitle: 'Rainbow Dash',
+    subtitle: 'Booster Héroïne · Loyauté',
+    category: 'Boosters Héroïnes (Mane 6)',
+    hue: 198,
+    coverCardFile: 'SD01-RR05.webp',
+    order: 9,
+  }),
+  sd01f: Object.freeze({
+    code: 'SD01F',
+    name: 'SD01F · Rarity',
+    shortTitle: 'Rarity',
+    subtitle: 'Booster Héroïne · Générosité',
+    category: 'Boosters Héroïnes (Mane 6)',
+    hue: 234,
+    coverCardFile: 'SD01-RR06.webp',
+    order: 10,
+  }),
 });
 
 export const CONFIG = Object.freeze({
   RARITIES,
   RARITY_LABELS,
+  CARD_TYPE_ORDER,
+  CARD_TYPES,
+  TYPE_ALIASES,
+  SUBTYPE_LABELS,
   SLOT_RATES,
   PACK_SIZE: 5,
   RAINBOW_CHANCE: 0.01,

@@ -1,72 +1,157 @@
-/* Écran Profil — statistiques, complétion par rareté et vitrine 3 cartes */
+/* Écran Profil — Passe Collectionneur, vitrine velours, 6 types et 10 boosters */
 .profile-screen {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .profile-card {
-  background: var(--white);
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: var(--shadow-card);
+  padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .profile-card h2 {
-  font-size: 18px;
+  font-size: 17px;
 }
 
-.profile-head h1 {
-  font-size: 22px;
+/* Carte Passe Collectionneur illustrée */
+.collector-pass {
+  overflow: hidden;
+  padding: 0;
 }
 
-.profile-head p {
-  font-size: 13px;
-  color: var(--twilight-soft);
+.collector-banner {
+  position: relative;
+  height: 118px;
+  background:
+    linear-gradient(180deg, rgba(18, 12, 41, 0.12) 0%, rgba(18, 12, 41, 0.72) 100%),
+    var(--hero-ponies-bg, none) center 32% / cover no-repeat,
+    linear-gradient(135deg, #6741d9 0%, #e84b93 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+  color: var(--white);
+}
+
+.collector-rank {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--crown);
+  color: var(--twilight);
+  margin-bottom: 4px;
+}
+
+.collector-banner h1 {
+  font-size: 21px;
+  text-shadow: 0 2px 8px rgba(18, 12, 41, 0.45);
+}
+
+.collector-body {
+  padding: 13px 15px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .stat-tile {
   background: var(--cloud);
   border-radius: 14px;
-  padding: 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  border: 1px solid rgba(38, 27, 82, 0.06);
 }
 
 .stat-value {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 22px;
+  font-size: 20px;
   color: var(--twilight);
   line-height: 1.1;
 }
 
 .stat-label {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
   color: var(--twilight-soft);
 }
 
+/* Présentoir vitrine velours nocturne */
+.showcase-card {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(155, 93, 229, 0.34), transparent 62%),
+    linear-gradient(180deg, #1f1645 0%, #120c29 100%);
+  border: 1.5px solid rgba(234, 181, 40, 0.5);
+  border-radius: var(--radius-panel);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--white);
+  box-shadow: 0 12px 28px rgba(18, 12, 41, 0.24);
+}
+
+.showcase-card h2 {
+  font-size: 17px;
+  color: #ffe285;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.showcase-slot {
+  position: relative;
+  aspect-ratio: 63 / 88;
+  border-radius: var(--radius-card);
+  perspective: 800px;
+}
+
+.showcase-empty {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card);
+  border: 1.5px dashed rgba(255, 226, 133, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Barres de rareté & de types */
 .rarity-bars {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .rarity-bar-row {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .rarity-bar-head {
@@ -74,13 +159,18 @@
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .rarity-bar-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.rarity-bar-label svg {
+  width: 14px;
+  height: 14px;
 }
 
 .rarity-bar-track {
@@ -112,76 +202,83 @@
   background: var(--rarity-lr);
 }
 
-.points-list {
+/* Progression des 10 boosters */
+.sets-progress-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-.points-row {
+.set-progress-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--cloud);
+  border: 1px solid rgba(38, 27, 82, 0.06);
+}
+
+.set-mini-pack {
+  width: 34px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.set-mini-pack .booster-top-banner,
+.set-mini-pack .booster-bottom-banner,
+.set-mini-pack .booster-code-chip {
+  display: none;
+}
+
+.set-mini-pack .booster-crimp {
+  height: 5px;
+}
+
+.set-mini-pack .booster-cover-window {
+  inset: 5px 2px;
+}
+
+.set-progress-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.set-progress-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   font-size: 13px;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--cloud);
-}
-
-.points-badge {
-  color: #7c5800;
-  background: var(--crown-soft);
-  padding: 2px 9px;
-  border-radius: var(--radius-pill);
   font-weight: 800;
 }
 
-.showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+.set-progress-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.showcase-slot {
-  position: relative;
-  aspect-ratio: 63 / 88;
-  border-radius: var(--radius-card);
-  perspective: 800px;
-}
-
-.showcase-empty {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-card);
-  border: 1.5px dashed rgba(43, 31, 87, 0.24);
-  background: var(--cloud);
-  color: var(--twilight-soft);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+.set-progress-pts {
+  flex-shrink: 0;
+  color: #7c5800;
+  background: var(--crown-soft);
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
-  font-weight: 700;
-  line-height: 1.3;
-  gap: 6px;
-}
-
-.showcase-remove {
-  width: 100%;
-  font-size: 12px;
-  color: var(--twilight-soft);
+  font-weight: 800;
 }
 
 .reset-btn {
   width: 100%;
   color: #a62b58;
-  border: 1.5px solid rgba(232, 85, 154, 0.35);
-  background: #fff5f9;
+  border: 1.5px solid rgba(232, 75, 147, 0.35);
+  background: #fff4f9;
 }
 
 .reset-btn:hover {
-  background: #ffe3ee;
+  background: #ffe1ef;
 }

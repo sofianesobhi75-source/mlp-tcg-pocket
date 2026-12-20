@@ -5,13 +5,16 @@
  *   2. Objet avec propriété cards : { cards: [ ... ] }
  *   3. Objet avec extensions : { sets: [ { id|code, name|nom, cards: [...] } ] }
  *   4. Dictionnaire indexé par nom d'extension : { "Série 1": [ ... ] }
- * Bascule silencieusement (console.info) sur le jeu de démo si le fichier manque.
+ * Conserve uniquement les métadonnées de collection (type, traits, chapitre,
+ * orientation paysage, variante ※) et exclut strictement toute stat de combat.
  */
 import { CONFIG } from '../config.js';
 import { DB_URL, CARDS_BASE, PACKS_BASE } from '../paths.js';
 import { demoSets } from './demo.js';
 
 const warnedRarities = new Set();
+
+const RARITY_SCORE = { R: 1, SR: 2, SSR: 3, UR: 4, LR: 5 };
 
 /**
  * Calcule une teinte HSL stable à partir d'une chaîne pour les faces procédurales.
@@ -33,12 +36,14 @@ export function hashHue(value) {
  * @returns {string}
  */
 function slugify(value) {
-  return String(value || 'serie')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'serie';
+  return (
+    String(value || 'serie')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'serie'
+  );
 }
 
 /**
@@ -60,6 +65,20 @@ export function normalizeRarity(raw) {
     console.warn(`[MLP TCG Pocket] Rareté inconnue « ${raw} » normalisée en SR.`);
   }
   return 'SR';
+}
+
+/**
+ * Normalise un type de carte vers l'une des 6 clés officielles.
+ * @param {unknown} raw
+ * @returns {string}
+ */
+export function normalizeCardType(raw) {
+  const key = String(raw ?? '').trim().toLowerCase();
+  if (CONFIG.TYPE_ALIASES[key]) {
+    return CONFIG.TYPE_ALIASES[key];
+  }
+  const direct = CONFIG.CARD_TYPE_ORDER.find((t) => t.toLowerCase() === key);
+  return direct || 'Character';
 }
 
 /**
@@ -109,8 +128,26 @@ function resolveImageUrl(rawImage, rawId) {
 }
 
 /**
+ * Normalise les sous-types / espèces en tableau de chaînes propres.
+ * @param {unknown} raw
+ * @returns {string[]}
+ */
+function normalizeSubtypes(raw) {
+  if (Array.isArray(raw)) {
+    return raw.map((item) => String(item ?? '').trim()).filter(Boolean);
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    return raw
+      .split(/[,/]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+/**
  * Normalise un enregistrement de carte individuel.
- * Ignore strictement les statistiques de combat (cost, power, ability…).
+ * Ignore strictement les statistiques de combat (cost, power, ability, ability_th…).
  * @param {object} raw
  * @param {string} setId
  * @param {number} fallbackNumber
@@ -130,6 +167,16 @@ function normalizeCard(raw, setId, fallbackNumber) {
       ? String(rawRarity).trim().toUpperCase()
       : null;
   const rarity = normalizeRarity(rawRarity);
+  const type = normalizeCardType(raw.type ?? raw.cardType ?? raw.categorie);
+  const typeMeta = CONFIG.CARD_TYPES[type] || CONFIG.CARD_TYPES.Character;
+  const subtypes = normalizeSubtypes(raw.subtype ?? raw.subtypes ?? raw.traits);
+  const isAlt = Boolean(
+    (sourceRarity && sourceRarity.startsWith('※')) || (rawId && rawId.startsWith('※')),
+  );
+  const isLandscape = Boolean(typeMeta.landscape || raw.landscape);
+  const storyStage = raw.story_stage ? String(raw.story_stage).trim() : null;
+  const storyTitle = raw.story_title ? String(raw.story_title).trim() : null;
+  const backType = typeMeta.backType === 'scene' ? 'scene' : 'main';
   const image = resolveImageUrl(
     raw.image ?? raw.img ?? raw.file ?? raw.filename ?? raw.picture,
     rawId,
@@ -144,6 +191,13 @@ function normalizeCard(raw, setId, fallbackNumber) {
     name,
     rarity,
     sourceRarity,
+    type,
+    subtypes,
+    isAlt,
+    isLandscape,
+    storyStage,
+    storyTitle,
+    backType,
     image,
     character,
     hue: Number.isFinite(raw.hue) ? raw.hue : hashHue(character),
@@ -151,9 +205,44 @@ function normalizeCard(raw, setId, fallbackNumber) {
 }
 
 /**
+ * Sélectionne jusqu'à 4 cartes vedettes variées (format portrait privilégié, rareté haute).
+ * @param {Array<object>} cards
+ * @returns {Array<object>}
+ */
+function pickFeaturedCards(cards) {
+  const candidates = [...cards]
+    .filter((card) => !card.isLandscape)
+    .sort((a, b) => {
+      const diff = (RARITY_SCORE[b.rarity] || 0) - (RARITY_SCORE[a.rarity] || 0);
+      if (diff !== 0) return diff;
+      if (a.isAlt !== b.isAlt) return a.isAlt ? -1 : 1;
+      return a.number - b.number;
+    });
+
+  const pool = candidates.length >= 4 ? candidates : cards;
+  const picked = [];
+  const usedNames = new Set();
+
+  for (const card of pool) {
+    if (picked.length >= 4) break;
+    const key = (card.character || card.name).toLowerCase();
+    if (usedNames.has(key)) continue;
+    usedNames.add(key);
+    picked.push(card);
+  }
+
+  for (const card of pool) {
+    if (picked.length >= 4) break;
+    if (!picked.includes(card)) picked.push(card);
+  }
+
+  return picked;
+}
+
+/**
  * Regroupe et trie une liste plate de cartes par extension.
  * @param {Array<object>} cards
- * @returns {Array<{ id: string, name: string, hue: number, packImage: string|null, cards: Array }>}
+ * @returns {Array<object>}
  */
 function groupFlatCards(cards) {
   const buckets = new Map();
@@ -182,7 +271,7 @@ function groupFlatCards(cards) {
 }
 
 /**
- * Finalise une extension en dédupliquant les numéros et en triant.
+ * Finalise une extension en dédupliquant les numéros, calculant les types et cartes vedettes.
  * @param {string} id
  * @param {string} name
  * @param {Array<object>} rawCards
@@ -207,12 +296,30 @@ function finalizeSet(id, name, rawCards) {
   });
 
   cards.sort((a, b) => a.number - b.number);
+
+  const typeCounts = {};
+  for (const card of cards) {
+    typeCounts[card.type] = (typeCounts[card.type] || 0) + 1;
+  }
+
+  const featuredCards = pickFeaturedCards(cards);
   const known = CONFIG.KNOWN_SETS[id];
+  const fallbackCover = featuredCards[0]?.image || cards[cards.length - 1]?.image || null;
+
   return {
     id,
+    code: known?.code || id.toUpperCase(),
     name: known?.name || name,
+    shortTitle: known?.shortTitle || name,
+    subtitle: known?.subtitle || 'Extension de collection',
+    category: known?.category || 'Extensions',
     hue: known?.hue ?? hashHue(name),
     packImage: known?.packFile ? `${PACKS_BASE}${encodeURIComponent(known.packFile)}` : null,
+    coverCardImage: known?.coverCardFile
+      ? `${CARDS_BASE}${encodeURIComponent(known.coverCardFile)}`
+      : fallbackCover,
+    typeCounts,
+    featuredCards,
     cards,
   };
 }
@@ -220,7 +327,7 @@ function finalizeSet(id, name, rawCards) {
 /**
  * Normalise la charge utile JSON brute en tableau d'extensions exploitables.
  * @param {unknown} payload
- * @returns {Array<{ id: string, name: string, hue: number, cards: Array }>}
+ * @returns {Array<object>}
  */
 export function normalizeDatabase(payload) {
   if (Array.isArray(payload)) {
@@ -248,7 +355,6 @@ export function normalizeDatabase(payload) {
     return groupFlatCards(payload.cards);
   }
 
-  // Dictionnaire { "Nom d'extension": [cartes...] }
   const entries = Object.entries(payload).filter(([, value]) => Array.isArray(value));
   if (entries.length > 0) {
     return entries

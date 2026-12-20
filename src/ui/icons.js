@@ -1,7 +1,8 @@
 /**
- * Icônes SVG inline (navigation, raretés façon TCG Pocket, sablier, couronne).
- * Toutes décoratives : aria-hidden="true".
+ * Icônes SVG inline (navigation, raretés façon TCG Pocket, 6 types de cartes,
+ * contrôles d'interface). Toutes décoratives : aria-hidden="true".
  */
+import { CONFIG } from '../config.js';
 
 export const ICONS = {
   home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 7h12M6 17h12"/><path d="m12 9.5.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3Z"/></svg>`,
@@ -15,6 +16,27 @@ export const ICONS = {
   sparkle: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>`,
   diamond: `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5l5.5 6.5L8 14.5 2.5 8 8 1.5z"/></svg>`,
   star: `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2.1 4.4 4.8.7-3.5 3.4.8 4.8L8 12.2l-4.2 2.3.8-4.8-3.5-3.4 4.8-.7L8 1.2z"/></svg>`,
+  grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+  chevronLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`,
+  chevronRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
+  layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>`,
+  // 6 types de cartes Kayou
+  typeCharacter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`,
+  typeMain: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.8 5.9 6.5.9-4.7 4.5 1.1 6.4L12 17.1l-5.7 3.1 1.1-6.4-4.7-4.5 6.5-.9L12 2.5Z"/></svg>`,
+  typeEvent: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></svg>`,
+  typeItem: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`,
+  typeScene: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 5"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+  typeStory: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 1 2.5 0V5.5Z"/></svg>`,
+};
+
+const TYPE_ICON_MAP = {
+  Character: ICONS.typeCharacter,
+  'Main Character': ICONS.typeMain,
+  Event: ICONS.typeEvent,
+  Item: ICONS.typeItem,
+  Scene: ICONS.typeScene,
+  Story: ICONS.typeStory,
 };
 
 /**
@@ -31,4 +53,25 @@ export function renderRarityIcon(rarity) {
   else if (rarity === 'LR') glyph = ICONS.crown;
 
   return `<span class="rarity-pip" data-rarity="${rarity}" title="${rarity}" aria-label="Rareté ${rarity}">${glyph}</span>`;
+}
+
+/**
+ * Retourne le SVG inline associé à un type de carte.
+ * @param {string} type
+ * @returns {string}
+ */
+export function renderTypeIcon(type) {
+  return TYPE_ICON_MAP[type] || ICONS.typeCharacter;
+}
+
+/**
+ * Retourne un badge HTML de type de carte coloré.
+ * @param {string} type
+ * @param {{ compact?: boolean }} [options]
+ * @returns {string}
+ */
+export function renderTypeBadge(type, { compact = false } = {}) {
+  const meta = CONFIG.CARD_TYPES[type] || CONFIG.CARD_TYPES.Character;
+  const label = compact ? meta.label : meta.label;
+  return `<span class="type-badge" data-type="${meta.id}" style="--type-color:${meta.color}">${renderTypeIcon(meta.id)}<span>${label}</span></span>`;
 }

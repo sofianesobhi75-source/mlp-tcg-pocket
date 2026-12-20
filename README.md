@@ -4,16 +4,19 @@ Simulateur solo **100 % collection** (sans combat ni statistiques d’attaque/d�
 
 ## Fonctionnalités
 
-- **Vitalité Booster & sabliers** : 2 emplacements maximum, recharge automatique de 15 minutes par booster calculée par horodatage, Sabliers Booster (−5 min) et bouton `+ Recharge libre` pour tester sans blocage.
+- **Design tactile façon *Pokémon TCG Pocket*** : surfaces nacrées néomorphiques, ciel pastel illustré (`brand/hero-sky-day.webp`), scène nocturne étoilée pour le rituel (`brand/hero-sky-night.webp`), barre inférieure flottante en verre dépoli et niveau collectionneur avec barre d’XP.
+- **Les 10 boosters illustrés** : `BP01 · Fantasy Wonderland` (visuel officiel `BP01-a2.webp`) et sachets foil illustrés dédiés pour `BP02 · Discord!!!`, `SD01 · Friendships Begin`, `PR · Édition Promo`, et les 6 boosters Héroïnes (`SD01A` à `SD01F`). Carrousel horizontal tactile à l’Accueil, feuille *Catalogue des 10 boosters* catégorisée, et fiche *Aperçu du booster* (types contenus + 4 cartes vedettes).
+- **Les 6 types de cartes Kayou (609 cartes, 0 stat de combat)** : `Personnage` (`Character`, 335), `Événement` (`Event`, 83), `Histoire` (`Story`, 72 — **format paysage 1075×780** non rogné), `Scène` (`Scene`, 54 — dos dédié `back_scene.webp`), `Héroïne` (`Main Character`, 36) et `Objet` (`Item`, 29), plus filtre `Variantes ※` (136 cartes alternatives/secrètes) et traits/espèces en français.
+- **Vitalité Booster & sabliers** : 2 emplacements maximum, recharge automatique de 15 minutes par booster calculée par horodatage, Sabliers Booster (−5 min) et bouton `+ Libre` pour tester sans blocage.
 - **Rituel d’ouverture en 5 étapes** :
   1. Roue 3D interactive de 10 boosters (inertie, aimantation, retournement recto/verso et un booster aléatoire au coin supérieur droit corné).
   2. Découpe au doigt *swipe-to-tear* le long de la ligne pointillée lumineuse (bouton accessible `Découper` en repli).
-  3. Indice sur la tranche de la pile (lueur dorée pour `UR`, arc-en-ciel pour `LR` ou *Booster Arc-en-Ciel*).
-  4. Révélation carte par carte par glissement vers le haut avec tampon `NOUVEAU`.
+  3. Indice sur la tranche de la pile (dos `back_scene.webp` pour les Scènes, lueur dorée pour `UR`, arc-en-ciel pour `LR` ou *Booster Arc-en-Ciel*).
+  4. Révélation carte par carte par glissement vers le haut (cadre paysage automatique pour les cartes `Histoire`) avec tampon `NOUVEAU`.
   5. Récapitulatif, `+5 Points Booster` animé, `+1 sablier` et animation vers le classeur.
-- **Classeur numéroté** : progression par extension, cases manquantes grisées numérotées, pastilles de quantité (`×2`, `×3`…), filtres combinables (possession et rareté), échange direct des Points Booster contre n’importe quelle carte manquante.
-- **Modale d’inspection 3D** : inclinaison souris/tactile/gyroscope et reflets holographiques progressifs selon le rang (`SR` satiné, `SSR` métallisé, `UR` prismatique, `LR` doré multicouche).
-- **Profil & vitrine** : statistiques globales, taux de complétion par rareté, vitrine de 3 cartes favorites épinglées.
+- **Classeur numéroté** : mode *Toutes (609)* ou par extension, recherche par nom/code/espèce, filtres combinables (6 types, possession, `Variantes ※`, 5 raretés), grille paysage 2 colonnes pour `Histoire`, et échange direct des Points Booster contre n’importe quelle carte manquante.
+- **Modale d’inspection 3D** : inclinaison souris/tactile/gyroscope, retournement vers le dos officiel (`back_main.webp` ou `back_scene.webp`), flèches `◀ / ▶`, métadonnées collectionneur (type, chapitre, traits, code Kayou) et reflets holographiques progressifs selon le rang.
+- **Profil & vitrine** : carte *Passe Collectionneur* illustrée (`brand/hero-ponies.webp`), vitrine velours nocturne pour 3 cartes favorites, complétion par type (6 barres), par rareté (5 barres) et par booster (10 miniatures).
 - **Persistance locale** : sauvegarde automatique complète dans `localStorage` (`mlp-tcg-pocket:v1`).
 
 ## Démarrage rapide

@@ -1,12 +1,14 @@
 /**
  * Modales et feuilles inférieures :
- * - Inspection plein écran d'une carte possédée (holo 3D + gyroscope iOS + vitrine)
+ * - Inspection plein écran d'une carte possédée (holo 3D, retournement dos, navigation ◀/▶, vitrine)
+ * - Catalogue visuel des 10 boosters groupés par catégorie
  * - Feuille d'échange des Points Booster contre les cartes manquantes
- * - Dialogue de confirmation générique (actions destructives ou échange)
+ * - Dialogue de confirmation générique
  */
 import { CONFIG } from '../config.js';
-import { ICONS, renderRarityIcon } from './icons.js';
-import { createCardElement } from './card.js';
+import { ICONS, renderRarityIcon, renderTypeBadge } from './icons.js';
+import { createBoosterElement } from './booster.js';
+import { createCardBackElement, createCardElement } from './card.js';
 import { attachHolo } from './holo.js';
 import { showToast } from './toast.js';
 
@@ -19,6 +21,15 @@ function closeOnEscape(onClose) {
   }
   document.addEventListener('keydown', handler);
   return () => document.removeEventListener('keydown', handler);
+}
+
+/**
+ * Traduit un sous-type / espèce en français si connu.
+ * @param {string} raw
+ * @returns {string}
+ */
+function formatSubtype(raw) {
+  return CONFIG.SUBTYPE_LABELS[raw] || raw;
 }
 
 /**
@@ -63,118 +74,21 @@ export function openConfirmDialog(frame, { title, message, confirmLabel, onConfi
 }
 
 /**
- * Ouvre la modale d'inspection 3D d'une carte possédée.
+ * Ouvre le catalogue visuel de tous les boosters disponibles, classés par catégorie.
  */
-export function openInspectModal(frame, { card, set, store }) {
-  const qty = store.getQuantity(card.id);
+export function openBoosterCatalogSheet(frame, { store, onSelectSet }) {
   const overlay = document.createElement('div');
-  overlay.className = 'overlay';
+  overlay.className = 'overlay overlay--sheet';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', card.name);
+  overlay.setAttribute('aria-label', 'Tous les boosters');
+  overlay.dataset.testid = 'catalog-sheet';
 
-  const dialog = document.createElement('div');
-  dialog.className = 'inspect-dialog';
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
 
-  const top = document.createElement('div');
-  top.className = 'inspect-top';
-  const numTag = card.code
-    ? `#${String(card.number).padStart(3, '0')} · ${card.code} · ×${qty}`
-    : `#${String(card.number).padStart(3, '0')} · ×${qty}`;
-  top.innerHTML = `
-    <span class="source-tag tabular">${numTag}</span>
-    <button type="button" class="icon-btn ritual-close" aria-label="Fermer">${ICONS.close}</button>
-  `;
-
-  const stage = document.createElement('div');
-  stage.className = 'inspect-card-stage';
-  const cardEl = createCardElement(card, { size: 'lg', setTotal: set?.cards?.length || 0 });
-  stage.appendChild(cardEl);
-
-  const rarityText =
-    card.sourceRarity && card.sourceRarity !== card.rarity
-      ? `${CONFIG.RARITY_LABELS[card.rarity] || card.rarity} · ${card.sourceRarity}`
-      : CONFIG.RARITY_LABELS[card.rarity] || card.rarity;
-
-  const meta = document.createElement('div');
-  meta.className = 'inspect-meta';
-  meta.innerHTML = `
-    <h2>${card.name}</h2>
-    <div class="inspect-sub">
-      ${renderRarityIcon(card.rarity)}
-      <span>${rarityText}</span>
-    </div>
-  `;
-
-  const actions = document.createElement('div');
-  actions.className = 'inspect-actions';
-
-  const favBtn = document.createElement('button');
-  favBtn.type = 'button';
-  favBtn.className = 'btn btn-primary';
-  const syncFavLabel = () => {
-    const pinned = store.isFavorite(card.id);
-    favBtn.textContent = pinned ? 'Retirer de la vitrine' : 'Épingler en vitrine';
-  };
-  syncFavLabel();
-  favBtn.addEventListener('click', () => {
-    const result = store.toggleFavorite(card.id);
-    if (!result.ok && result.reason === 'full') {
-      showToast('La vitrine est pleine (3 cartes maximum).');
-      return;
-    }
-    syncFavLabel();
-    showToast(result.pinned ? 'Épinglée en vitrine.' : 'Retirée de la vitrine.');
-  });
-  actions.appendChild(favBtn);
-
-  // Bouton optionnel pour demander la permission du gyroscope sur iOS
-  let cleanupGyro = () => {};
-  const needsGyroPermission =
-    typeof window.DeviceOrientationEvent !== 'undefined' &&
-    typeof window.DeviceOrientationEvent.requestPermission === 'function';
-
-  if (needsGyroPermission) {
-    const gyroBtn = document.createElement('button');
-    gyroBtn.type = 'button';
-    gyroBtn.className = 'btn btn-ghost';
-    gyroBtn.textContent = 'Activer le gyroscope';
-    gyroBtn.addEventListener('click', async () => {
-      try {
-        const permission = await window.DeviceOrientationEvent.requestPermission();
-        if (permission === 'granted') {
-          const onOrientation = (event) => {
-            if (event.gamma === null || event.beta === null) return;
-            const nx = Math.max(0, Math.min(1, (event.gamma + 25) / 50));
-            const ny = Math.max(0, Math.min(1, (event.beta - 20) / 50));
-            cardEl.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
-            cardEl.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
-            cardEl.style.setProperty('--rx', `${((0.5 - ny) * 28).toFixed(2)}deg`);
-            cardEl.style.setProperty('--ry', `${((nx - 0.5) * 28).toFixed(2)}deg`);
-            cardEl.style.setProperty(
-              '--dist',
-              Math.min(1, Math.hypot(nx - 0.5, ny - 0.5) * 2).toFixed(3),
-            );
-          };
-          window.addEventListener('deviceorientation', onOrientation);
-          cleanupGyro = () => window.removeEventListener('deviceorientation', onOrientation);
-          gyroBtn.remove();
-          showToast('Gyroscope activé.');
-        } else {
-          showToast('Permission du gyroscope refusée.');
-        }
-      } catch {
-        showToast('Impossible d’activer le gyroscope.');
-      }
-    });
-    actions.appendChild(gyroBtn);
-  }
-
-  const cleanupHolo = attachHolo(cardEl, { gyro: true, maxTilt: 15 });
   let cleanupEsc = () => {};
   const close = () => {
-    cleanupHolo();
-    cleanupGyro();
     cleanupEsc();
     overlay.remove();
   };
@@ -183,12 +97,352 @@ export function openInspectModal(frame, { card, set, store }) {
   overlay.addEventListener('click', (event) => {
     if (event.target === overlay) close();
   });
-  top.querySelector('button').addEventListener('click', close);
 
-  dialog.append(top, stage, meta, actions);
+  const sets = store.getSets();
+  const selectedId = store.getSelectedSet()?.id;
+
+  sheet.innerHTML = `
+    <div class="sheet-header">
+      <h2>Tous les boosters (${sets.length})</h2>
+      <button type="button" class="icon-btn" aria-label="Fermer">${ICONS.close}</button>
+    </div>
+    <div class="sheet-body"></div>
+  `;
+
+  sheet.querySelector('.sheet-header button').addEventListener('click', close);
+  const body = sheet.querySelector('.sheet-body');
+
+  // Groupement ordonné par catégorie
+  const groups = new Map();
+  for (const set of sets) {
+    const cat = set.category || 'Extensions';
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(set);
+  }
+
+  for (const [category, list] of groups.entries()) {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'catalog-group';
+    groupEl.innerHTML = `<div class="catalog-group-title">${category}</div>`;
+
+    const grid = document.createElement('div');
+    grid.className = 'catalog-grid';
+
+    for (const set of list) {
+      const owned = set.cards.filter((c) => store.getQuantity(c.id) > 0).length;
+      const total = set.cards.length;
+      const pct = total > 0 ? Math.round((owned / total) * 100) : 0;
+      const pts = store.getPoints(set.id);
+
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'catalog-item';
+      if (set.id === selectedId) item.classList.add('is-selected');
+      item.dataset.setId = set.id;
+
+      const thumb = document.createElement('div');
+      thumb.className = 'catalog-pack-thumb';
+      thumb.appendChild(createBoosterElement(set, { side: 'front' }));
+
+      const title = document.createElement('div');
+      title.className = 'catalog-item-title';
+      title.textContent = set.name;
+
+      const meta = document.createElement('div');
+      meta.className = 'catalog-item-meta tabular';
+      meta.innerHTML = `<span>${owned} / ${total}</span><span class="catalog-item-pts">${pts} pts</span>`;
+
+      const bar = document.createElement('div');
+      bar.className = 'catalog-item-bar';
+      bar.innerHTML = `<span style="width:${pct}%"></span>`;
+
+      item.append(thumb, title, meta, bar);
+      item.addEventListener('click', () => {
+        close();
+        if (onSelectSet) onSelectSet(set.id);
+      });
+      grid.appendChild(item);
+    }
+
+    groupEl.appendChild(grid);
+    body.appendChild(groupEl);
+  }
+
+  overlay.appendChild(sheet);
+  frame.appendChild(overlay);
+}
+
+/**
+ * Ouvre la modale d'inspection 3D d'une carte possédée.
+ * Supporte le format paysage (Story), le retournement vers le dos officiel
+ * (`back_main.webp` ou `back_scene.webp`) et la navigation entre cartes.
+ */
+export function openInspectModal(frame, { card: initialCard, set: initialSet, store, list = null }) {
+  const cardsList = Array.isArray(list) && list.length > 0 ? list : [initialCard];
+  let currentIndex = Math.max(
+    0,
+    cardsList.findIndex((c) => c.id === initialCard.id),
+  );
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+
+  const dialog = document.createElement('div');
+  dialog.className = 'inspect-dialog';
   overlay.appendChild(dialog);
   frame.appendChild(overlay);
-  top.querySelector('button').focus();
+
+  let cleanupHolo = () => {};
+  let cleanupGyro = () => {};
+  let cleanupEsc = () => {};
+  let cleanupKeys = () => {};
+
+  const close = () => {
+    cleanupHolo();
+    cleanupGyro();
+    cleanupEsc();
+    cleanupKeys();
+    overlay.remove();
+  };
+
+  cleanupEsc = closeOnEscape(close);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+  });
+
+  function renderCard() {
+    cleanupHolo();
+    cleanupGyro();
+
+    const card = cardsList[currentIndex];
+    const set = store.getSet(card.setId) || initialSet;
+    const qty = store.getQuantity(card.id);
+    const hasNav = cardsList.length > 1;
+    let isFlipped = false;
+
+    overlay.setAttribute('aria-label', card.name);
+
+    const numTag = card.code
+      ? `#${String(card.number).padStart(3, '0')} · ${card.code} · ×${qty}`
+      : `#${String(card.number).padStart(3, '0')} · ×${qty}`;
+
+    const rarityText =
+      card.sourceRarity && card.sourceRarity !== card.rarity
+        ? `${CONFIG.RARITY_LABELS[card.rarity] || card.rarity} · ${card.sourceRarity}`
+        : CONFIG.RARITY_LABELS[card.rarity] || card.rarity;
+
+    dialog.innerHTML = '';
+
+    const top = document.createElement('div');
+    top.className = 'inspect-top';
+    top.innerHTML = `
+      <span class="inspect-tag tabular">${numTag}</span>
+      <button type="button" class="icon-btn ritual-close" aria-label="Fermer">${ICONS.close}</button>
+    `;
+    top.querySelector('button').addEventListener('click', close);
+
+    const stageRow = document.createElement('div');
+    stageRow.className = 'inspect-stage-row';
+
+    if (hasNav) {
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'inspect-nav-btn';
+      prevBtn.dataset.testid = 'inspect-prev';
+      prevBtn.setAttribute('aria-label', 'Carte précédente');
+      prevBtn.innerHTML = ICONS.chevronLeft;
+      prevBtn.addEventListener('click', () => {
+        currentIndex = (currentIndex - 1 + cardsList.length) % cardsList.length;
+        renderCard();
+      });
+      stageRow.appendChild(prevBtn);
+    }
+
+    const stage = document.createElement('div');
+    stage.className = 'inspect-card-stage';
+    if (card.isLandscape) stage.classList.add('is-landscape');
+
+    const flipper = document.createElement('div');
+    flipper.className = 'inspect-flipper';
+
+    const frontFace = document.createElement('div');
+    frontFace.className = 'inspect-face inspect-face--front';
+    const cardEl = createCardElement(card, { size: 'lg', setTotal: set?.cards?.length || 0 });
+    frontFace.appendChild(cardEl);
+
+    const backFace = document.createElement('div');
+    backFace.className = 'inspect-face inspect-face--back';
+    backFace.appendChild(createCardBackElement(card));
+
+    flipper.append(frontFace, backFace);
+    stage.appendChild(flipper);
+    stageRow.appendChild(stage);
+
+    if (hasNav) {
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'inspect-nav-btn';
+      nextBtn.dataset.testid = 'inspect-next';
+      nextBtn.setAttribute('aria-label', 'Carte suivante');
+      nextBtn.innerHTML = ICONS.chevronRight;
+      nextBtn.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % cardsList.length;
+        renderCard();
+      });
+      stageRow.appendChild(nextBtn);
+    }
+
+    // Métadonnées 100 % collection (zéro stat de combat)
+    const meta = document.createElement('div');
+    meta.className = 'inspect-meta';
+    meta.innerHTML = `
+      <h2>${card.name}</h2>
+      <div class="inspect-sub">
+        ${renderRarityIcon(card.rarity)}
+        <span>${rarityText}</span>
+      </div>
+    `;
+
+    const chips = document.createElement('div');
+    chips.className = 'inspect-chips';
+    const typeChipWrap = document.createElement('span');
+    typeChipWrap.innerHTML = renderTypeBadge(card.type, { compact: true });
+    chips.appendChild(typeChipWrap.firstChild);
+
+    if (card.storyStage) {
+      const st = document.createElement('span');
+      st.className = 'inspect-chip';
+      st.textContent = `Chapitre ${card.storyStage}`;
+      chips.appendChild(st);
+    }
+
+    if (card.isAlt) {
+      const altChip = document.createElement('span');
+      altChip.className = 'inspect-chip inspect-chip--alt';
+      altChip.textContent = 'Variante ※';
+      chips.appendChild(altChip);
+    }
+
+    const traits = (card.subtypes || [])
+      .filter((s) => s.toLowerCase() !== card.name.toLowerCase())
+      .slice(0, 2);
+    for (const trait of traits) {
+      const tChip = document.createElement('span');
+      tChip.className = 'inspect-chip';
+      tChip.textContent = formatSubtype(trait);
+      chips.appendChild(tChip);
+    }
+
+    if (set) {
+      const setChip = document.createElement('span');
+      setChip.className = 'inspect-chip';
+      setChip.textContent = set.code || set.name;
+      chips.appendChild(setChip);
+    }
+
+    meta.appendChild(chips);
+
+    const actions = document.createElement('div');
+    actions.className = 'inspect-actions';
+
+    const row = document.createElement('div');
+    row.className = 'inspect-action-row';
+
+    const flipBtn = document.createElement('button');
+    flipBtn.type = 'button';
+    flipBtn.className = 'btn btn-ghost';
+    flipBtn.dataset.testid = 'inspect-flip';
+    flipBtn.innerHTML = `${ICONS.flip}<span>Retourner</span>`;
+    flipBtn.addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      flipper.classList.toggle('is-flipped', isFlipped);
+    });
+
+    const favBtn = document.createElement('button');
+    favBtn.type = 'button';
+    favBtn.className = 'btn btn-primary';
+    const syncFavLabel = () => {
+      const pinned = store.isFavorite(card.id);
+      favBtn.textContent = pinned ? 'Retirer vitrine' : 'Épingler';
+    };
+    syncFavLabel();
+    favBtn.addEventListener('click', () => {
+      const result = store.toggleFavorite(card.id);
+      if (!result.ok && result.reason === 'full') {
+        showToast('La vitrine est pleine (3 cartes maximum).');
+        return;
+      }
+      syncFavLabel();
+      showToast(result.pinned ? 'Épinglée en vitrine.' : 'Retirée de la vitrine.');
+    });
+
+    row.append(flipBtn, favBtn);
+    actions.appendChild(row);
+
+    // Permission gyroscope iOS si nécessaire
+    const needsGyroPermission =
+      typeof window.DeviceOrientationEvent !== 'undefined' &&
+      typeof window.DeviceOrientationEvent.requestPermission === 'function';
+
+    if (needsGyroPermission) {
+      const gyroBtn = document.createElement('button');
+      gyroBtn.type = 'button';
+      gyroBtn.className = 'btn btn-ghost';
+      gyroBtn.textContent = 'Activer le gyroscope';
+      gyroBtn.addEventListener('click', async () => {
+        try {
+          const permission = await window.DeviceOrientationEvent.requestPermission();
+          if (permission === 'granted') {
+            const onOrientation = (event) => {
+              if (event.gamma === null || event.beta === null) return;
+              const nx = Math.max(0, Math.min(1, (event.gamma + 25) / 50));
+              const ny = Math.max(0, Math.min(1, (event.beta - 20) / 50));
+              cardEl.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
+              cardEl.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+              cardEl.style.setProperty('--rx', `${((0.5 - ny) * 28).toFixed(2)}deg`);
+              cardEl.style.setProperty('--ry', `${((nx - 0.5) * 28).toFixed(2)}deg`);
+              cardEl.style.setProperty(
+                '--dist',
+                Math.min(1, Math.hypot(nx - 0.5, ny - 0.5) * 2).toFixed(3),
+              );
+            };
+            window.addEventListener('deviceorientation', onOrientation);
+            cleanupGyro = () => window.removeEventListener('deviceorientation', onOrientation);
+            gyroBtn.remove();
+            showToast('Gyroscope activé.');
+          } else {
+            showToast('Permission du gyroscope refusée.');
+          }
+        } catch {
+          showToast('Impossible d’activer le gyroscope.');
+        }
+      });
+      actions.appendChild(gyroBtn);
+    }
+
+    cleanupHolo = attachHolo(cardEl, { gyro: true, maxTilt: 15 });
+    dialog.append(top, stageRow, meta, actions);
+    top.querySelector('button').focus();
+  }
+
+  function onKeyNav(event) {
+    if (cardsList.length <= 1) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      currentIndex = (currentIndex - 1 + cardsList.length) % cardsList.length;
+      renderCard();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      currentIndex = (currentIndex + 1) % cardsList.length;
+      renderCard();
+    }
+  }
+  document.addEventListener('keydown', onKeyNav);
+  cleanupKeys = () => document.removeEventListener('keydown', onKeyNav);
+
+  renderCard();
 }
 
 /**
@@ -246,6 +500,7 @@ export function openExchangeSheet(frame, { set, store, onExchanged }) {
     for (const card of missing) {
       const cost = CONFIG.EXCHANGE_COST[card.rarity] || 0;
       const canAfford = points >= cost;
+      const typeMeta = CONFIG.CARD_TYPES[card.type] || CONFIG.CARD_TYPES.Character;
 
       const row = document.createElement('div');
       row.className = 'exchange-row';
@@ -261,6 +516,7 @@ export function openExchangeSheet(frame, { set, store, onExchanged }) {
         <div class="exchange-name">${card.name}</div>
         <div class="exchange-meta tabular">
           <span>${codeLabel}</span>
+          <span>· ${typeMeta.label}</span>
           ${renderRarityIcon(card.rarity)}
           <span>${cost} pts</span>
         </div>

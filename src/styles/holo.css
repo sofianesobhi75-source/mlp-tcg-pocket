@@ -1,4 +1,4 @@
-/* Cartes, faces procédurales et effets holographiques CSS 3D progressifs */
+/* Cartes, montage paysage Story, faces procédurales et effets holo CSS 3D */
 .card-face {
   --mx: 50%;
   --my: 50%;
@@ -38,13 +38,109 @@
 }
 .card-face[data-rarity='LR'] {
   border: 3px solid var(--crown);
-  box-shadow: 0 6px 20px rgba(233, 181, 47, 0.42);
+  box-shadow: 0 6px 20px rgba(234, 181, 40, 0.44);
 }
 
 .card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.card-img--contain {
+  object-fit: contain;
+}
+
+/* Montage pochette paysage pour les cartes Histoire dans une grille portrait */
+.card-landscape-mount {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px;
+  gap: 4px;
+  background: linear-gradient(
+    165deg,
+    hsl(var(--card-hue, 275) 60% 94%) 0%,
+    hsl(calc(var(--card-hue, 275) + 28) 55% 86%) 100%
+  );
+  color: var(--twilight);
+}
+
+.card-mount-head {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #6b2ca0;
+  line-height: 1;
+}
+
+.card-mount-icon {
+  width: 11px;
+  height: 11px;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.card-mount-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.card-mount-frame {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.card-mount-frame .card-img--contain {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(18, 12, 41, 0.2);
+}
+
+.card-mount-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 5px;
+  padding: 3px 5px;
+}
+
+.card-mount-name {
+  font-size: 8px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.card-mount-rarity {
+  flex-shrink: 0;
+}
+
+.card-mount-rarity svg {
+  width: 9px;
+  height: 9px;
+}
+
+.card-face--sm .card-mount-head,
+.card-face--sm .card-mount-foot {
+  display: none;
+}
+
+.card-face--sm .card-landscape-mount {
+  padding: 2px;
 }
 
 /* Face procédurale (repli démo ou image en erreur) */
@@ -116,7 +212,7 @@
   font-size: clamp(16px, 6cqw, 44px);
   color: var(--twilight);
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65);
-  box-shadow: 0 6px 14px rgba(22, 14, 46, 0.16);
+  box-shadow: 0 6px 14px rgba(18, 12, 41, 0.16);
 }
 
 .card-art-footer {
@@ -124,7 +220,7 @@
   border-radius: 6px;
   padding: 5px 6px;
   text-align: center;
-  box-shadow: 0 2px 6px rgba(22, 14, 46, 0.1);
+  box-shadow: 0 2px 6px rgba(18, 12, 41, 0.1);
 }
 
 .card-art-name {
@@ -174,16 +270,13 @@
   font-size: 12px;
 }
 
-.card-face--sm .card-art-meta {
+.card-face--sm .card-art-meta,
+.card-face--sm .card-art-num {
   display: none;
 }
 
 .card-face--sm .card-monogram {
   font-size: 13px;
-}
-
-.card-face--sm .card-art-num {
-  display: none;
 }
 
 .card-face--sm .card-art-footer {
@@ -203,7 +296,6 @@
   border-radius: inherit;
 }
 
-/* Glare radial présent sur toutes les cartes */
 .holo-glare {
   background: radial-gradient(
     circle at var(--mx) var(--my),
@@ -215,12 +307,10 @@
   opacity: calc(0.18 + var(--dist) * 0.65);
 }
 
-/* R : glare subtil seulement */
 .card-face[data-rarity='R'] .holo-shine {
   display: none;
 }
 
-/* SR : reflet satiné doux */
 .card-face[data-rarity='SR'] .holo-shine {
   background: linear-gradient(
     125deg,
@@ -236,7 +326,6 @@
   opacity: calc(0.42 + var(--dist) * 0.5);
 }
 
-/* SSR : bandes métallisées */
 .card-face[data-rarity='SSR'] .holo-shine {
   background-image: repeating-linear-gradient(
     115deg,
@@ -252,7 +341,6 @@
   opacity: calc(0.55 + var(--dist) * 0.45);
 }
 
-/* UR : prismatique arc-en-ciel color-dodge */
 .card-face[data-rarity='UR'] .holo-shine {
   background-image: repeating-linear-gradient(
     110deg,
@@ -269,7 +357,6 @@
   opacity: calc(0.28 + var(--dist) * 0.56);
 }
 
-/* LR : doré multicouche + paillettes + prisme */
 .card-face[data-rarity='LR'] .holo-shine {
   background-image:
     radial-gradient(circle at 22% 28%, rgba(255, 250, 200, 0.8) 0 1.4px, transparent 2.5px),
@@ -317,14 +404,14 @@
   }
 }
 
-/* Dos de carte */
+/* Dos de carte (`back_main.webp` ou `back_scene.webp`) */
 .card-back {
   width: 100%;
   height: 100%;
   border-radius: var(--radius-card);
   border: 3px solid #d9c8ff;
   background:
-    radial-gradient(circle at 50% 42%, rgba(232, 85, 154, 0.42), transparent 60%),
+    radial-gradient(circle at 50% 42%, rgba(232, 75, 147, 0.42), transparent 60%),
     linear-gradient(160deg, #35246b 0%, #1d143d 100%);
   display: flex;
   align-items: center;

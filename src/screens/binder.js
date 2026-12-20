@@ -1,25 +1,38 @@
 /**
- * Écran 2 — Mes cartes (classeur numéroté façon Pokédex, barre de progression,
- * filtres combinables, échange des Points Booster et modale d'inspection 3D).
+ * Écran 2 — Mes cartes (classeur album numéroté, mode Toutes 609 cartes,
+ * recherche rapide, filtres des 6 types de cartes, Variantes ※, raretés,
+ * grille paysage 2 colonnes pour les cartes Histoire et modale 3D).
  */
 import { CONFIG } from '../config.js';
 import { createCardElement } from '../ui/card.js';
-import { ICONS, renderRarityIcon } from '../ui/icons.js';
+import { ICONS, renderRarityIcon, renderTypeIcon } from '../ui/icons.js';
 import { openExchangeSheet, openInspectModal } from '../ui/modal.js';
+
+const ALL_SETS_ID = '__all__';
 
 /**
  * Monte l'écran Mes cartes dans container.
- * @param {HTMLElement} container
- * @param {{ frame: HTMLElement, store: object, freshCardIds?: Set<string> }} ctx
  */
-export function renderBinder(container, { frame, store, freshCardIds = new Set() }) {
+export function renderBinder(
+  container,
+  { frame, store, freshCardIds = new Set(), initialTypeFilter = null, initialScopeAll = false },
+) {
   container.innerHTML = '';
+
+  const sets = store.getSets();
+  let scopeId = initialScopeAll ? ALL_SETS_ID : store.getSelectedSet()?.id || sets[0]?.id;
+  let statusFilter = 'all';
+  let typeFilter = initialTypeFilter || null;
+  let rarityFilter = null;
+  let altOnly = false;
+  let searchQuery = '';
 
   const root = document.createElement('section');
   root.className = 'binder-screen';
 
+  // En-tête progression & échange
   const header = document.createElement('header');
-  header.className = 'binder-header';
+  header.className = 'binder-header pearl-panel';
 
   const titleRow = document.createElement('div');
   titleRow.className = 'binder-title-row';
@@ -40,10 +53,10 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
   exchangeBtn.className = 'btn exchange-trigger tabular';
   exchangeBtn.dataset.testid = 'exchange-open';
   exchangeBtn.addEventListener('click', () => {
-    const currentSet = store.getSelectedSet();
-    if (!currentSet) return;
+    const targetSet = scopeId === ALL_SETS_ID ? store.getSelectedSet() : store.getSet(scopeId);
+    if (!targetSet) return;
     openExchangeSheet(frame, {
-      set: currentSet,
+      set: targetSet,
       store,
       onExchanged: (cardId) => {
         freshCardIds.add(cardId);
@@ -51,31 +64,88 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
     });
   });
 
-  header.append(titleRow, track, exchangeBtn);
+  // Recherche rapide
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'binder-search-wrap';
+  searchWrap.innerHTML = `<span class="binder-search-icon" aria-hidden="true">${ICONS.search}</span>`;
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.className = 'binder-search';
+  searchInput.name = 'card-search';
+  searchInput.autocomplete = 'off';
+  searchInput.spellcheck = false;
+  searchInput.placeholder = 'Rechercher une carte, un code ou une espèce…';
+  searchInput.setAttribute('aria-label', 'Rechercher dans le classeur');
+  searchInput.dataset.testid = 'binder-search';
 
-  // Sélecteur d'extension si plusieurs sets sont présents
-  const sets = store.getSets();
-  let setStrip = null;
+  const clearSearchBtn = document.createElement('button');
+  clearSearchBtn.type = 'button';
+  clearSearchBtn.className = 'binder-search-clear';
+  clearSearchBtn.setAttribute('aria-label', 'Effacer la recherche');
+  clearSearchBtn.innerHTML = ICONS.close;
+  clearSearchBtn.hidden = true;
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    clearSearchBtn.hidden = !searchQuery;
+    renderGrid();
+  });
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    clearSearchBtn.hidden = true;
+    renderGrid();
+    searchInput.focus();
+  });
+
+  searchWrap.append(searchInput, clearSearchBtn);
+  header.append(titleRow, track, exchangeBtn, searchWrap);
+
+  // Sélecteur d'extensions (Toutes + 10 extensions)
+  const setStrip = document.createElement('div');
+  setStrip.className = 'set-strip';
+  setStrip.setAttribute('role', 'group');
+  setStrip.setAttribute('aria-label', 'Filtrer par extension');
+
+  const allTotalCount = sets.reduce((sum, s) => sum + s.cards.length, 0);
+  const setPillButtons = [];
   if (sets.length > 1) {
-    setStrip = document.createElement('div');
-    setStrip.className = 'set-strip';
-    for (const set of sets) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'set-pill';
-      btn.dataset.setId = set.id;
-      btn.textContent = set.name;
-      btn.addEventListener('click', () => {
-        store.selectSet(set.id);
-      });
-      setStrip.appendChild(btn);
-    }
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'set-pill tabular';
+    allBtn.dataset.setId = ALL_SETS_ID;
+    allBtn.textContent = `Toutes (${allTotalCount})`;
+    allBtn.addEventListener('click', () => {
+      scopeId = ALL_SETS_ID;
+      renderGrid();
+    });
+    setStrip.appendChild(allBtn);
+    setPillButtons.push(allBtn);
+  }
+  for (const set of sets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'set-pill';
+    btn.dataset.setId = set.id;
+    btn.textContent = set.code || set.name;
+    btn.title = set.name;
+    btn.addEventListener('click', () => {
+      scopeId = set.id;
+      store.selectSet(set.id);
+      renderGrid();
+    });
+    setStrip.appendChild(btn);
+    setPillButtons.push(btn);
   }
 
-  // Filtre d'état (Toutes / Possédées / Manquantes)
-  let statusFilter = 'all';
-  let rarityFilter = null;
+  // Barre de filtres par Type de carte (les 6 types)
+  const typeRow = document.createElement('div');
+  typeRow.className = 'filter-row';
+  typeRow.dataset.testid = 'type-filter-row';
+  typeRow.setAttribute('role', 'group');
+  typeRow.setAttribute('aria-label', 'Filtrer par type de carte');
 
+  // Barre d'état + Variantes ※
   const statusRow = document.createElement('div');
   statusRow.className = 'filter-row';
   statusRow.setAttribute('role', 'group');
@@ -98,7 +168,18 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
     return btn;
   });
 
-  // Filtre par rareté (optionnel, combinable)
+  const altBtn = document.createElement('button');
+  altBtn.type = 'button';
+  altBtn.className = 'chip';
+  altBtn.dataset.testid = 'filter-alt';
+  altBtn.textContent = 'Variantes ※';
+  altBtn.addEventListener('click', () => {
+    altOnly = !altOnly;
+    renderGrid();
+  });
+  statusRow.appendChild(altBtn);
+
+  // Barre des 5 raretés
   const rarityRow = document.createElement('div');
   rarityRow.className = 'filter-row';
   rarityRow.setAttribute('role', 'group');
@@ -117,84 +198,165 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
     return btn;
   });
 
+  // Page d'album
+  const page = document.createElement('div');
+  page.className = 'binder-page';
   const grid = document.createElement('div');
   grid.className = 'binder-grid';
+  page.appendChild(grid);
 
   root.append(header);
-  if (setStrip) root.append(setStrip);
-  root.append(statusRow, rarityRow, grid);
+  if (sets.length > 1) root.append(setStrip);
+  root.append(typeRow, statusRow, rarityRow, page);
   container.appendChild(root);
 
-  function renderGrid() {
-    const set = store.getSelectedSet();
-    if (!set) return;
+  function getActiveCards() {
+    if (scopeId === ALL_SETS_ID) {
+      return sets.flatMap((s) => s.cards);
+    }
+    return store.getSet(scopeId)?.cards || [];
+  }
 
-    const total = set.cards.length;
-    const ownedCount = set.cards.filter((card) => store.getQuantity(card.id) > 0).length;
-    const pts = store.getPoints(set.id);
+  function renderTypeChips(activeCards) {
+    typeRow.innerHTML = '';
 
-    heading.textContent = set.name;
-    progressText.textContent = `${ownedCount} / ${total} cartes`;
-    fill.style.width = `${total > 0 ? Math.round((ownedCount / total) * 100) : 0}%`;
-    exchangeBtn.textContent = `Échanger des Points Booster (${pts} pts)`;
-
-    if (setStrip) {
-      for (const btn of setStrip.querySelectorAll('.set-pill')) {
-        btn.setAttribute('aria-pressed', btn.dataset.setId === set.id ? 'true' : 'false');
-      }
+    const counts = {};
+    for (const c of activeCards) {
+      counts[c.type] = (counts[c.type] || 0) + 1;
     }
 
+    const allTypeBtn = document.createElement('button');
+    allTypeBtn.type = 'button';
+    allTypeBtn.className = 'chip chip--type';
+    allTypeBtn.setAttribute('aria-pressed', typeFilter === null ? 'true' : 'false');
+    allTypeBtn.textContent = `Tous types`;
+    allTypeBtn.addEventListener('click', () => {
+      typeFilter = null;
+      renderGrid();
+    });
+    typeRow.appendChild(allTypeBtn);
+
+    for (const typeId of CONFIG.CARD_TYPE_ORDER) {
+      const count = counts[typeId] || 0;
+      if (count === 0 && typeFilter !== typeId) continue;
+      const meta = CONFIG.CARD_TYPES[typeId];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip chip--type tabular';
+      btn.dataset.type = typeId;
+      btn.style.setProperty('--chip-color', meta.color);
+      btn.setAttribute('aria-pressed', typeFilter === typeId ? 'true' : 'false');
+      btn.innerHTML = `${renderTypeIcon(typeId)}<span>${meta.label}</span><span class="chip-count">${count}</span>`;
+      btn.addEventListener('click', () => {
+        typeFilter = typeFilter === typeId ? null : typeId;
+        renderGrid();
+      });
+      typeRow.appendChild(btn);
+    }
+  }
+
+  function matchesSearch(card) {
+    if (!searchQuery) return true;
+    const hay = [
+      card.name,
+      card.code,
+      card.character,
+      card.sourceRarity,
+      CONFIG.CARD_TYPES[card.type]?.label,
+      ...(card.subtypes || []),
+      ...(card.subtypes || []).map((s) => CONFIG.SUBTYPE_LABELS[s] || ''),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(searchQuery);
+  }
+
+  function renderGrid() {
+    const activeCards = getActiveCards();
+    const currentSet = scopeId === ALL_SETS_ID ? null : store.getSet(scopeId);
+    const total = activeCards.length;
+    const ownedCount = activeCards.filter((card) => store.getQuantity(card.id) > 0).length;
+
+    heading.textContent = currentSet ? currentSet.name : 'Toute la collection';
+    progressText.textContent = `${ownedCount} / ${total} cartes`;
+    fill.style.width = `${total > 0 ? Math.round((ownedCount / total) * 100) : 0}%`;
+
+    const exchangeSet = currentSet || store.getSelectedSet();
+    const pts = exchangeSet ? store.getPoints(exchangeSet.id) : 0;
+    exchangeBtn.textContent = currentSet
+      ? `Échanger des Points Booster (${pts} pts)`
+      : `Échanger · ${exchangeSet?.code || ''} (${pts} pts)`;
+
+    for (const btn of setPillButtons) {
+      btn.setAttribute('aria-pressed', btn.dataset.setId === scopeId ? 'true' : 'false');
+    }
     for (const btn of statusButtons) {
       btn.setAttribute('aria-pressed', btn.dataset.status === statusFilter ? 'true' : 'false');
     }
+    altBtn.setAttribute('aria-pressed', altOnly ? 'true' : 'false');
     for (const btn of rarityButtons) {
       btn.setAttribute('aria-pressed', btn.dataset.rarity === rarityFilter ? 'true' : 'false');
     }
 
-    const filtered = set.cards.filter((card) => {
+    renderTypeChips(activeCards);
+
+    const filtered = activeCards.filter((card) => {
       const owned = store.getQuantity(card.id) > 0;
       if (statusFilter === 'owned' && !owned) return false;
       if (statusFilter === 'missing' && owned) return false;
+      if (typeFilter && card.type !== typeFilter) return false;
+      if (altOnly && !card.isAlt) return false;
       if (rarityFilter && card.rarity !== rarityFilter) return false;
+      if (!matchesSearch(card)) return false;
       return true;
     });
 
+    const isLandscapeView = typeFilter === 'Story';
+    grid.classList.toggle('binder-grid--landscape', isLandscapeView);
     grid.innerHTML = '';
 
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.textContent =
-        statusFilter === 'owned'
+      empty.textContent = searchQuery
+        ? `Aucune carte trouvée pour « ${searchInput.value.trim()} ».`
+        : statusFilter === 'owned'
           ? 'Aucune carte possédée pour ce filtre. Ouvre un booster depuis l’Accueil.'
-          : statusFilter === 'missing'
-            ? 'Aucune carte manquante pour ce filtre.'
-            : 'Aucune carte ne correspond à cette sélection.';
+          : 'Aucune carte ne correspond à cette sélection.';
       grid.appendChild(empty);
       return;
     }
 
+    const ownedInFilter = filtered.filter((c) => store.getQuantity(c.id) > 0);
     const fragment = document.createDocumentFragment();
+
     for (const card of filtered) {
       const qty = store.getQuantity(card.id);
       const isOwned = qty > 0;
+      const setTotal = store.getSet(card.setId)?.cards?.length || 0;
 
       if (isOwned) {
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'binder-cell binder-cell--owned';
-        if (freshCardIds.has(card.id)) {
-          cell.classList.add('is-fresh');
-        }
+        if (isLandscapeView) cell.classList.add('binder-cell--landscape');
+        if (freshCardIds.has(card.id)) cell.classList.add('is-fresh');
+
         cell.dataset.testid = 'binder-cell';
         cell.dataset.owned = 'true';
         cell.dataset.number = String(card.number);
         cell.setAttribute(
           'aria-label',
-          `${card.name}, rareté ${card.rarity}, numéro ${card.number}, ${qty} exemplaire${qty > 1 ? 's' : ''}`,
+          `${card.name}, ${CONFIG.CARD_TYPES[card.type]?.label || card.type}, rareté ${card.rarity}, ${qty} exemplaire${qty > 1 ? 's' : ''}`,
         );
 
-        cell.appendChild(createCardElement(card, { size: 'md', setTotal: total }));
+        cell.appendChild(
+          createCardElement(card, {
+            size: isLandscapeView ? 'wide' : 'md',
+            setTotal,
+          }),
+        );
 
         if (store.isFavorite(card.id)) {
           const fav = document.createElement('span');
@@ -211,21 +373,36 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
           cell.appendChild(badge);
         }
 
+        if (card.isAlt) {
+          const alt = document.createElement('span');
+          alt.className = 'alt-corner-tag';
+          alt.textContent = '※';
+          cell.appendChild(alt);
+        }
+
         cell.addEventListener('click', () => {
-          openInspectModal(frame, { card, set, store });
+          openInspectModal(frame, {
+            card,
+            set: store.getSet(card.setId),
+            store,
+            list: ownedInFilter,
+          });
         });
         fragment.appendChild(cell);
       } else {
         const cell = document.createElement('div');
         cell.className = 'binder-cell binder-cell--missing';
+        if (isLandscapeView) cell.classList.add('binder-cell--landscape');
         cell.dataset.testid = 'binder-cell';
         cell.dataset.owned = 'false';
         cell.dataset.number = String(card.number);
-        cell.setAttribute('aria-label', `Carte manquante numéro ${card.number}, rareté ${card.rarity}`);
-        const codeMarkup = card.code
-          ? `<span class="missing-code">${card.code}</span>`
-          : '';
+        cell.setAttribute(
+          'aria-label',
+          `Carte manquante numéro ${card.number}, ${CONFIG.CARD_TYPES[card.type]?.label || card.type}, rareté ${card.rarity}`,
+        );
+        const codeMarkup = card.code ? `<span class="missing-code">${card.code}</span>` : '';
         cell.innerHTML = `
+          <span class="missing-type-icon" aria-hidden="true">${renderTypeIcon(card.type)}</span>
           <span class="missing-number tabular">#${String(card.number).padStart(3, '0')}</span>
           ${codeMarkup}
           <span class="missing-rarity">${renderRarityIcon(card.rarity)}</span>
@@ -239,7 +416,6 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
 
   renderGrid();
 
-  // Efface la mise en surbrillance après la pulsation initiale.
   let freshTimer = 0;
   if (freshCardIds.size > 0) {
     freshTimer = window.setTimeout(() => {

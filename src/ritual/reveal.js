@@ -48,15 +48,22 @@ export function mountReveal(container, { set, pack, onDone }) {
     const card = pack.cards[index];
     counter.textContent = `${index + 1} / ${total}`;
     nextBtn.textContent = index === total - 1 ? 'Voir le récapitulatif' : 'Suivante';
+    stage.classList.toggle('is-landscape', Boolean(card.isLandscape));
 
     // Aperçu discret de la carte suivante derrière
     if (index < total - 1) {
+      const nextCard = pack.cards[index + 1];
       const under = document.createElement('div');
       under.className = 'reveal-slot';
       under.style.transform = 'scale(0.94) translateY(10px)';
       under.style.opacity = '0.45';
       under.setAttribute('aria-hidden', 'true');
-      under.appendChild(createCardElement(pack.cards[index + 1], { size: 'lg', setTotal: set.cards.length }));
+      under.appendChild(
+        createCardElement(nextCard, {
+          size: nextCard.isLandscape ? 'md' : 'lg',
+          setTotal: set.cards.length,
+        }),
+      );
       stage.appendChild(under);
     }
 
