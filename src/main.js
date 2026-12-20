@@ -1,13 +1,14 @@
 /**
  * Point d'entrée principal de MLP TCG Pocket.
- * Injecte les URL des décors (brand/) compatibles BASE_URL, charge la base
- * (MLP-DB.json ou démo), monte le shell à 3 onglets et lance le tick 1 s.
+ * Architecture à 4 onglets : Accueil (épuré), Boosters (catalogue des 10 séries),
+ * Mes cartes (classeur compact + filtres en feuille), Profil (segmenté).
  */
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/frame.css';
 import './styles/nav.css';
 import './styles/home.css';
+import './styles/boosters.css';
 import './styles/binder.css';
 import './styles/profile.css';
 import './styles/holo.css';
@@ -18,6 +19,7 @@ import { loadDB } from './data/loader.js';
 import { createStore } from './state/store.js';
 import { createShell } from './ui/shell.js';
 import { renderHome } from './screens/home.js';
+import { renderBoosters } from './screens/boosters.js';
 import { renderBinder } from './screens/binder.js';
 import { renderProfile } from './screens/profile.js';
 import { openRitual } from './ritual/ritual.js';
@@ -44,6 +46,22 @@ async function bootstrap() {
   let currentTab = 'home';
   const freshCardIds = new Set();
 
+  function launchRitual(set) {
+    openRitual(shell.frame, {
+      set,
+      store,
+      binderTabEl: shell.getTabElement('binder'),
+      onClose: () => {
+        if (activeScreen) activeScreen.updateTick();
+      },
+      onGoBinder: (newIds) => {
+        freshCardIds.clear();
+        for (const id of newIds) freshCardIds.add(id);
+        navigate('binder');
+      },
+    });
+  }
+
   function navigate(tabId, options = {}) {
     if (activeScreen) {
       activeScreen.destroy();
@@ -57,20 +75,24 @@ async function bootstrap() {
         frame: shell.frame,
         store,
         source,
+        onOpenBooster: launchRitual,
+        onOpenBoostersTab: () => navigate('boosters'),
+        onBrowseType: (setId, typeFilter) => {
+          store.selectSet(setId);
+          navigate('binder', { typeFilter });
+        },
+      });
+    } else if (tabId === 'boosters') {
+      activeScreen = renderBoosters(shell.screenArea, {
+        frame: shell.frame,
+        store,
+        onSelectAndHome: (setId) => {
+          store.selectSet(setId);
+          navigate('home');
+        },
         onOpenBooster: (set) => {
-          openRitual(shell.frame, {
-            set,
-            store,
-            binderTabEl: shell.getTabElement('binder'),
-            onClose: () => {
-              if (activeScreen) activeScreen.updateTick();
-            },
-            onGoBinder: (newIds) => {
-              freshCardIds.clear();
-              for (const id of newIds) freshCardIds.add(id);
-              navigate('binder');
-            },
-          });
+          store.selectSet(set.id);
+          launchRitual(set);
         },
         onBrowseType: (setId, typeFilter) => {
           store.selectSet(setId);

@@ -1,30 +1,31 @@
 /**
- * Écran 1 — Accueil enrichi façon Pokémon TCG Pocket :
- * 1. En-tête Collectionneur (niveau, XP, total global, vitalité, sabliers)
- * 2. Carrousel interactif des 10 boosters illustrés + catalogue en grille
- * 3. Bouton d'ouverture tactile
- * 4. Fiche « Aperçu du booster » (types contenus + 4 cartes vedettes)
+ * Écran 1 — Accueil épuré (tient sur un seul écran 430×932 sans scroll) :
+ * 1. HUD compact Collectionneur & Vitalité
+ * 2. Grande vitrine centrale du booster actif (carrousel 1–10)
+ * 3. Bouton d'ouverture principal + 2 raccourcis discrets (Contenu & taux / Tous les boosters)
  */
 import { CONFIG } from '../config.js';
 import { BRAND_BASE } from '../paths.js';
 import { formatCountdown, msToNext, settle } from '../engine/vitality.js';
 import { createBoosterElement } from '../ui/booster.js';
-import { createCardElement } from '../ui/card.js';
-import { ICONS, renderRarityIcon, renderTypeIcon } from '../ui/icons.js';
-import { openBoosterCatalogSheet, openInspectModal } from '../ui/modal.js';
+import { ICONS } from '../ui/icons.js';
+import { openBoosterDetailSheet } from '../ui/modal.js';
 import { showToast } from '../ui/toast.js';
 
 /**
- * Monte l'écran Accueil dans container.
+ * Monte l'écran Accueil épuré dans container.
  */
-export function renderHome(container, { frame, store, source, onOpenBooster, onBrowseType }) {
+export function renderHome(
+  container,
+  { frame, store, source, onOpenBooster, onOpenBoostersTab, onBrowseType },
+) {
   container.innerHTML = '';
 
   const sets = store.getSets();
   const root = document.createElement('section');
   root.className = 'home-screen';
 
-  // --- BLOC 1 : EN-TÊTE COLLECTIONNEUR & VITALITÉ ---
+  // --- BLOC 1 : HUD COMPACT COLLECTIONNEUR & VITALITÉ ---
   const topbar = document.createElement('header');
   topbar.className = 'home-topbar pearl-panel';
 
@@ -66,7 +67,6 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
     'title',
     source === 'demo' ? 'Mode démonstration local' : 'Base Kayou locale',
   );
-
   brandRow.append(brandId, totalCapsule);
 
   const vitalityRow = document.createElement('div');
@@ -128,38 +128,18 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
   vitalityRow.append(gauge, tools);
   topbar.append(brandRow, vitalityRow);
 
-  // --- BLOC 2 : CARROUSEL DES 10 BOOSTERS ---
-  const carouselCard = document.createElement('section');
-  carouselCard.className = 'carousel-card pearl-panel';
-  carouselCard.setAttribute('aria-label', 'Sélection du booster');
+  // --- BLOC 2 : GRANDE VITRINE CENTRALE DU BOOSTER ---
+  const heroStage = document.createElement('section');
+  heroStage.className = 'home-hero';
+  heroStage.setAttribute('aria-label', 'Sélection du booster');
 
-  const carouselHead = document.createElement('div');
-  carouselHead.className = 'carousel-head';
-
-  const titleGroup = document.createElement('div');
-  titleGroup.className = 'carousel-title-group';
-  const carTitle = document.createElement('h2');
-  carTitle.textContent = 'Sélection du booster';
+  const heroMetaRow = document.createElement('div');
+  heroMetaRow.className = 'home-hero-meta';
   const carIndex = document.createElement('span');
-  carIndex.className = 'carousel-index tabular';
-  titleGroup.append(carTitle, carIndex);
-
-  const catalogBtn = document.createElement('button');
-  catalogBtn.type = 'button';
-  catalogBtn.className = 'catalog-btn';
-  catalogBtn.dataset.testid = 'catalog-open';
-  catalogBtn.innerHTML = `${ICONS.grid}<span>Tous (${sets.length})</span>`;
-  catalogBtn.addEventListener('click', () => {
-    openBoosterCatalogSheet(frame, {
-      store,
-      onSelectSet: (setId) => {
-        store.selectSet(setId);
-        scrollToSelected(true);
-      },
-    });
-  });
-
-  carouselHead.append(titleGroup, catalogBtn);
+  carIndex.className = 'hero-index-pill tabular';
+  const setPtsPill = document.createElement('span');
+  setPtsPill.className = 'hero-pts-pill tabular';
+  heroMetaRow.append(carIndex, setPtsPill);
 
   const wrap = document.createElement('div');
   wrap.className = 'pack-carousel-wrap';
@@ -178,12 +158,13 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
 
   const carousel = document.createElement('div');
   carousel.className = 'pack-carousel';
+  carousel.dataset.testid = 'set-select';
 
   const slideNodes = [];
   for (const set of sets) {
     const slide = document.createElement('button');
     slide.type = 'button';
-    slide.className = 'pack-slide';
+    slide.className = 'pack-slide pack-slide--hero';
     slide.dataset.setId = set.id;
     slide.style.setProperty('--slide-hue', String(set.hue ?? 270));
     slide.setAttribute('aria-label', `Sélectionner ${set.name}`);
@@ -204,32 +185,24 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
 
   wrap.append(prevBtn, carousel, nextBtn);
 
-  // Barre rapide de pilules synchronisée
-  const setStrip = document.createElement('div');
-  setStrip.className = 'set-strip';
-  setStrip.dataset.testid = 'set-select';
-  setStrip.setAttribute('role', 'group');
-  setStrip.setAttribute('aria-label', 'Choisir une extension');
-
-  const setButtons = new Map();
-  for (const set of sets) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'set-pill';
-    btn.dataset.setId = set.id;
-    btn.innerHTML = `<span>${set.code || set.name}</span><span class="set-pill-pts tabular"></span>`;
-    btn.addEventListener('click', () => {
-      store.selectSet(set.id);
-      scrollToSelected(true);
-    });
-    setButtons.set(set.id, btn);
-    setStrip.appendChild(btn);
-  }
+  const heroTitleBox = document.createElement('div');
+  heroTitleBox.className = 'hero-title-box';
+  const heroTitle = document.createElement('h2');
+  const heroSub = document.createElement('p');
+  const heroBarWrap = document.createElement('div');
+  heroBarWrap.className = 'hero-progress-row';
+  const heroBar = document.createElement('div');
+  heroBar.className = 'overview-bar';
+  const heroBarFill = document.createElement('span');
+  heroBar.appendChild(heroBarFill);
+  const heroCount = document.createElement('span');
+  heroCount.className = 'hero-count tabular';
+  heroBarWrap.append(heroBar, heroCount);
+  heroTitleBox.append(heroTitle, heroSub, heroBarWrap);
 
   prevBtn.addEventListener('click', () => stepSet(-1));
   nextBtn.addEventListener('click', () => stepSet(1));
 
-  // Synchronise la sélection quand l'utilisateur fait glisser le carrousel
   let scrollDebounce = 0;
   let ignoreScroll = false;
   carousel.addEventListener('scroll', () => {
@@ -254,9 +227,9 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
     }, 120);
   });
 
-  carouselCard.append(carouselHead, wrap, setStrip);
+  heroStage.append(heroMetaRow, wrap, heroTitleBox);
 
-  // --- BLOC 3 : BOUTON PRINCIPAL ---
+  // --- BLOC 3 : ACTIONS PRINCIPALES PROPRES ---
   const ctaBlock = document.createElement('div');
   ctaBlock.className = 'home-cta-block';
 
@@ -275,13 +248,39 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
 
   const subcaption = document.createElement('p');
   subcaption.className = 'home-subcaption tabular';
-  ctaBlock.append(openBtn, subcaption);
 
-  // --- BLOC 4 : FICHE « APERÇU DU BOOSTER » ---
-  const overview = document.createElement('section');
-  overview.className = 'set-overview pearl-panel';
+  const secondaryRow = document.createElement('div');
+  secondaryRow.className = 'home-secondary-row';
 
-  root.append(topbar, carouselCard, ctaBlock, overview);
+  const detailBtn = document.createElement('button');
+  detailBtn.type = 'button';
+  detailBtn.className = 'btn btn-secondary';
+  detailBtn.dataset.testid = 'booster-details';
+  detailBtn.innerHTML = `${ICONS.sparkle}<span>Contenu & taux</span>`;
+  detailBtn.addEventListener('click', () => {
+    const selected = store.getSelectedSet();
+    if (!selected) return;
+    openBoosterDetailSheet(frame, {
+      set: selected,
+      store,
+      onOpenBooster,
+      onBrowseType,
+    });
+  });
+
+  const catalogBtn = document.createElement('button');
+  catalogBtn.type = 'button';
+  catalogBtn.className = 'btn btn-secondary';
+  catalogBtn.dataset.testid = 'catalog-open';
+  catalogBtn.innerHTML = `${ICONS.layers}<span>Tous (${sets.length})</span>`;
+  catalogBtn.addEventListener('click', () => {
+    if (onOpenBoostersTab) onOpenBoostersTab();
+  });
+
+  secondaryRow.append(detailBtn, catalogBtn);
+  ctaBlock.append(openBtn, subcaption, secondaryRow);
+
+  root.append(topbar, heroStage, ctaBlock);
   container.appendChild(root);
 
   function stepSet(delta) {
@@ -305,92 +304,17 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
     window.setTimeout(() => {
       ignoreScroll = false;
     }, smooth ? 360 : 60);
-
-    const pill = setButtons.get(selectedId);
-    if (pill) {
-      pill.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', inline: 'center', block: 'nearest' });
-    }
-  }
-
-  function syncOverview(selected) {
-    const ownedCount = selected.cards.filter((c) => store.getQuantity(c.id) > 0).length;
-    const total = selected.cards.length;
-    const pct = total > 0 ? Math.round((ownedCount / total) * 100) : 0;
-
-    overview.innerHTML = '';
-
-    const head = document.createElement('div');
-    head.className = 'overview-head';
-    head.innerHTML = `
-      <div class="overview-title">
-        <h3>${selected.name}</h3>
-        <p>${selected.subtitle || selected.category}</p>
-      </div>
-      <span class="overview-progress-badge tabular">${ownedCount} / ${total}</span>
-    `;
-
-    const bar = document.createElement('div');
-    bar.className = 'overview-bar';
-    bar.innerHTML = `<span style="width:${pct}%"></span>`;
-
-    // Puces cliquables des types de cartes présents dans ce booster
-    const typesWrap = document.createElement('div');
-    typesWrap.className = 'overview-types';
-    for (const typeId of CONFIG.CARD_TYPE_ORDER) {
-      const count = selected.typeCounts?.[typeId] || 0;
-      if (count <= 0) continue;
-      const meta = CONFIG.CARD_TYPES[typeId];
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'overview-type-chip tabular';
-      chip.style.setProperty('--type-color', meta.color);
-      chip.innerHTML = `${renderTypeIcon(typeId)}<span>${meta.label} · ${count}</span>`;
-      chip.addEventListener('click', () => {
-        if (onBrowseType) onBrowseType(selected.id, typeId);
-      });
-      typesWrap.appendChild(chip);
-    }
-
-    // Cartes vedettes du booster
-    const featuredLabel = document.createElement('div');
-    featuredLabel.className = 'featured-label';
-    featuredLabel.innerHTML = `<span>Cartes vedettes</span><span>${selected.featuredCards?.length || 0} aperçus</span>`;
-
-    const featuredStrip = document.createElement('div');
-    featuredStrip.className = 'featured-strip';
-    for (const card of selected.featuredCards || []) {
-      const owned = store.getQuantity(card.id) > 0;
-      const cell = document.createElement('button');
-      cell.type = 'button';
-      cell.className = 'featured-card';
-      if (!owned) cell.classList.add('is-locked');
-      cell.setAttribute(
-        'aria-label',
-        owned ? `Inspecter ${card.name}` : `${card.name} (à découvrir dans ${selected.code})`,
-      );
-      cell.appendChild(createCardElement(card, { size: 'sm', setTotal: total }));
-      const tag = document.createElement('span');
-      tag.className = 'featured-card-tag';
-      tag.innerHTML = renderRarityIcon(card.rarity);
-      cell.appendChild(tag);
-      cell.addEventListener('click', () => {
-        if (owned) {
-          openInspectModal(frame, { card, set: selected, store });
-        } else {
-          showToast(`${card.name} (${card.rarity}) — à découvrir dans ${selected.code}.`);
-        }
-      });
-      featuredStrip.appendChild(cell);
-    }
-
-    overview.append(head, bar, typesWrap, featuredLabel, featuredStrip);
   }
 
   function syncSetSelection() {
     const selected = store.getSelectedSet();
     const idx = sets.findIndex((s) => s.id === selected.id);
+    const ownedCount = selected.cards.filter((c) => store.getQuantity(c.id) > 0).length;
+    const total = selected.cards.length;
+    const pct = total > 0 ? Math.round((ownedCount / total) * 100) : 0;
 
     carIndex.textContent = `${idx + 1} / ${sets.length}`;
+    setPtsPill.textContent = `${store.getPoints(selected.id)} pts`;
     prevBtn.disabled = idx <= 0;
     nextBtn.disabled = idx >= sets.length - 1;
 
@@ -398,15 +322,10 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
       node.classList.toggle('is-active', i === idx);
     });
 
-    for (const set of sets) {
-      const btn = setButtons.get(set.id);
-      btn.setAttribute('aria-pressed', set.id === selected.id ? 'true' : 'false');
-      btn.querySelector('.set-pill-pts').textContent = `${store.getPoints(set.id)} pts`;
-    }
-
-    const ownedCount = selected.cards.filter((c) => store.getQuantity(c.id) > 0).length;
-    subcaption.textContent = `${selected.code} · ${ownedCount} / ${selected.cards.length} cartes · +${CONFIG.POINTS_PER_PACK} pts & +1 sablier`;
-    syncOverview(selected);
+    heroTitle.textContent = selected.name;
+    heroSub.textContent = selected.subtitle || selected.category;
+    heroBarFill.style.width = `${pct}%`;
+    heroCount.textContent = `${ownedCount} / ${total}`;
   }
 
   function syncDynamic() {
@@ -416,7 +335,6 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
     const remainingMs = msToNext(v, now);
     const countdown = formatCountdown(remainingMs);
 
-    // Niveau & XP collectionneur
     const allCards = sets.flatMap((s) => s.cards);
     const uniqueOwned = allCards.filter((c) => store.getQuantity(c.id) > 0).length;
     const totalXp = uniqueOwned * 2 + state.stats.packsOpened;
@@ -450,20 +368,16 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
     );
 
     const selected = store.getSelectedSet();
-    const ownedCount = selected
-      ? selected.cards.filter((c) => store.getQuantity(c.id) > 0).length
-      : 0;
-
     if (v.charges > 0) {
       openBtn.disabled = false;
       openBtn.textContent = `Ouvrir ${selected?.code || 'un booster'}`;
-      subcaption.textContent = `${selected?.code || ''} · ${ownedCount} / ${selected?.cards.length || 0} cartes · +${CONFIG.POINTS_PER_PACK} pts & +1 sablier`;
+      subcaption.textContent = `5 cartes · +${CONFIG.POINTS_PER_PACK} pts & +1 sablier`;
     } else {
       openBtn.disabled = true;
       openBtn.textContent = `Vide · Prochain dans ${countdown}`;
       subcaption.textContent =
         state.hourglasses > 0
-          ? `Utilise un sablier (−${CONFIG.HOURGLASS_MINUTES} min) ou + Libre pour ouvrir tout de suite.`
+          ? `Utilise un sablier (−${CONFIG.HOURGLASS_MINUTES} min) ou + Libre pour ouvrir.`
           : 'Utilise + Libre pour recharger immédiatement.';
     }
   }

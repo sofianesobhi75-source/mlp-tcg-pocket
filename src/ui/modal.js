@@ -6,7 +6,7 @@
  * - Dialogue de confirmation générique
  */
 import { CONFIG } from '../config.js';
-import { ICONS, renderRarityIcon, renderTypeBadge } from './icons.js';
+import { ICONS, renderRarityIcon, renderTypeBadge, renderTypeIcon } from './icons.js';
 import { createBoosterElement } from './booster.js';
 import { createCardBackElement, createCardElement } from './card.js';
 import { attachHolo } from './holo.js';
@@ -174,6 +174,278 @@ export function openBoosterCatalogSheet(frame, { store, onSelectSet }) {
     body.appendChild(groupEl);
   }
 
+  overlay.appendChild(sheet);
+  frame.appendChild(overlay);
+}
+
+/**
+ * Ouvre la feuille « Contenu & taux » d'un booster (types inclus, cartes vedettes,
+ * probabilités officielles et ouverture directe).
+ */
+export function openBoosterDetailSheet(frame, { set, store, onOpenBooster, onBrowseType }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay overlay--sheet';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', `Contenu de ${set.name}`);
+  overlay.dataset.testid = 'booster-detail-sheet';
+
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+
+  let cleanupEsc = () => {};
+  const close = () => {
+    cleanupEsc();
+    overlay.remove();
+  };
+  cleanupEsc = closeOnEscape(close);
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+  });
+
+  const ownedCount = set.cards.filter((c) => store.getQuantity(c.id) > 0).length;
+  const total = set.cards.length;
+  const pct = total > 0 ? Math.round((ownedCount / total) * 100) : 0;
+  const pts = store.getPoints(set.id);
+  const canOpen = store.canOpenPack(Date.now());
+
+  sheet.innerHTML = `
+    <div class="sheet-header">
+      <h2>Contenu & taux</h2>
+      <button type="button" class="icon-btn" aria-label="Fermer">${ICONS.close}</button>
+    </div>
+    <div class="sheet-body"></div>
+  `;
+  sheet.querySelector('.sheet-header button').addEventListener('click', close);
+  const body = sheet.querySelector('.sheet-body');
+
+  // En-tête sachet + progression
+  const hero = document.createElement('div');
+  hero.className = 'detail-hero';
+  const thumb = document.createElement('div');
+  thumb.className = 'detail-pack-thumb';
+  thumb.appendChild(createBoosterElement(set, { side: 'front' }));
+  const meta = document.createElement('div');
+  meta.className = 'detail-hero-meta';
+  meta.innerHTML = `
+    <h3>${set.name}</h3>
+    <p>${set.subtitle || set.category}</p>
+    <div class="overview-bar"><span style="width:${pct}%"></span></div>
+    <div class="catalog-item-meta tabular"><span>${ownedCount} / ${total} cartes</span><span class="catalog-item-pts">${pts} pts</span></div>
+  `;
+  hero.append(thumb, meta);
+
+  // Types inclus cliquables vers le classeur filtré
+  const typesSec = document.createElement('div');
+  typesSec.className = 'detail-section';
+  typesSec.innerHTML = '<div class="detail-section-title">Types inclus</div>';
+  const typesWrap = document.createElement('div');
+  typesWrap.className = 'overview-types';
+  for (const typeId of CONFIG.CARD_TYPE_ORDER) {
+    const count = set.typeCounts?.[typeId] || 0;
+    if (count <= 0) continue;
+    const tMeta = CONFIG.CARD_TYPES[typeId];
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'overview-type-chip tabular';
+    chip.style.setProperty('--type-color', tMeta.color);
+    chip.innerHTML = `${renderTypeIcon(typeId)}<span>${tMeta.label} · ${count}</span>`;
+    chip.addEventListener('click', () => {
+      close();
+      if (onBrowseType) onBrowseType(set.id, typeId);
+    });
+    typesWrap.appendChild(chip);
+  }
+  typesSec.appendChild(typesWrap);
+
+  // Cartes vedettes (4 aperçus)
+  const featSec = document.createElement('div');
+  featSec.className = 'detail-section';
+  featSec.innerHTML = '<div class="detail-section-title">Cartes vedettes</div>';
+  const featStrip = document.createElement('div');
+  featStrip.className = 'featured-strip';
+  for (const card of set.featuredCards || []) {
+    const owned = store.getQuantity(card.id) > 0;
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'featured-card';
+    if (!owned) cell.classList.add('is-locked');
+    cell.appendChild(createCardElement(card, { size: 'sm', setTotal: total }));
+    const tag = document.createElement('span');
+    tag.className = 'featured-card-tag';
+    tag.innerHTML = renderRarityIcon(card.rarity);
+    cell.appendChild(tag);
+    cell.addEventListener('click', () => {
+      if (owned) {
+        openInspectModal(frame, { card, set, store });
+      } else {
+        showToast(`${card.name} (${card.rarity}) — à découvrir dans ${set.code}.`);
+      }
+    });
+    featStrip.appendChild(cell);
+  }
+  featSec.appendChild(featStrip);
+
+  // Tableau compact des taux de tirage
+  const oddsSec = document.createElement('div');
+  oddsSec.className = 'detail-section';
+  oddsSec.innerHTML = `
+    <div class="detail-section-title">Taux de tirage</div>
+    <table class="odds-table tabular">
+      <thead>
+        <tr><th>Emplacement</th><th>R</th><th>SR</th><th>SSR</th><th>UR</th><th>LR</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Slots 1–3</td><td>90 %</td><td>10 %</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Slot 4</td><td>65 %</td><td>28 %</td><td>7 %</td><td>—</td><td>—</td></tr>
+        <tr><td>Slot 5 (Hit)</td><td>—</td><td>62 %</td><td>25 %</td><td>10 %</td><td>3 %</td></tr>
+        <tr class="odds-rainbow-row"><td>Arc-en-Ciel (1 %)</td><td>—</td><td>35 %</td><td>35 %</td><td>20 %</td><td>10 %</td></tr>
+      </tbody>
+    </table>
+  `;
+
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'btn btn-primary';
+  openBtn.style.width = '100%';
+  openBtn.disabled = !canOpen;
+  openBtn.textContent = canOpen ? `Ouvrir ${set.code}` : 'Aucune charge disponible';
+  openBtn.addEventListener('click', () => {
+    close();
+    if (onOpenBooster) onOpenBooster(set);
+  });
+
+  body.append(hero, typesSec, featSec, oddsSec, openBtn);
+  overlay.appendChild(sheet);
+  frame.appendChild(overlay);
+}
+
+/**
+ * Ouvre la feuille de filtres avancés du classeur (Possession, Rareté, Variantes ※).
+ */
+export function openBinderFiltersSheet(frame, { state, onApply }) {
+  const draft = { ...state };
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay overlay--sheet';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Filtres du classeur');
+  overlay.dataset.testid = 'filters-sheet';
+
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+
+  let cleanupEsc = () => {};
+  const close = () => {
+    cleanupEsc();
+    overlay.remove();
+  };
+  cleanupEsc = closeOnEscape(close);
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+  });
+
+  function render() {
+    sheet.innerHTML = `
+      <div class="sheet-header">
+        <h2>Filtres du classeur</h2>
+        <button type="button" class="icon-btn" aria-label="Fermer">${ICONS.close}</button>
+      </div>
+      <div class="sheet-body"></div>
+    `;
+    sheet.querySelector('.sheet-header button').addEventListener('click', close);
+    const body = sheet.querySelector('.sheet-body');
+
+    // Possession
+    const statusSec = document.createElement('div');
+    statusSec.className = 'detail-section';
+    statusSec.innerHTML = '<div class="detail-section-title">Possession</div>';
+    const statusRow = document.createElement('div');
+    statusRow.className = 'filter-row filter-row--wrap';
+    for (const [id, label] of [
+      ['all', 'Toutes'],
+      ['owned', 'Possédées'],
+      ['missing', 'Manquantes'],
+    ]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.setAttribute('aria-pressed', draft.statusFilter === id ? 'true' : 'false');
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        draft.statusFilter = id;
+        render();
+      });
+      statusRow.appendChild(btn);
+    }
+    statusSec.appendChild(statusRow);
+
+    // Rareté
+    const raritySec = document.createElement('div');
+    raritySec.className = 'detail-section';
+    raritySec.innerHTML = '<div class="detail-section-title">Rareté</div>';
+    const rarityRow = document.createElement('div');
+    rarityRow.className = 'filter-row filter-row--wrap';
+    for (const rarity of CONFIG.RARITIES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.rarity = rarity;
+      btn.setAttribute('aria-pressed', draft.rarityFilter === rarity ? 'true' : 'false');
+      btn.innerHTML = `${renderRarityIcon(rarity)}<span>${rarity}</span>`;
+      btn.addEventListener('click', () => {
+        draft.rarityFilter = draft.rarityFilter === rarity ? null : rarity;
+        render();
+      });
+      rarityRow.appendChild(btn);
+    }
+    raritySec.appendChild(rarityRow);
+
+    // Variantes ※
+    const altSec = document.createElement('div');
+    altSec.className = 'detail-section';
+    altSec.innerHTML = '<div class="detail-section-title">Édition spéciale</div>';
+    const altRow = document.createElement('div');
+    altRow.className = 'filter-row filter-row--wrap';
+    const altBtn = document.createElement('button');
+    altBtn.type = 'button';
+    altBtn.className = 'chip';
+    altBtn.dataset.testid = 'filter-alt';
+    altBtn.setAttribute('aria-pressed', draft.altOnly ? 'true' : 'false');
+    altBtn.textContent = 'Variantes secrètes ※ uniquement';
+    altBtn.addEventListener('click', () => {
+      draft.altOnly = !draft.altOnly;
+      render();
+    });
+    altRow.appendChild(altBtn);
+    altSec.appendChild(altRow);
+
+    const actions = document.createElement('div');
+    actions.className = 'home-secondary-row';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-secondary';
+    resetBtn.textContent = 'Réinitialiser';
+    resetBtn.addEventListener('click', () => {
+      onApply({ statusFilter: 'all', rarityFilter: null, altOnly: false });
+      close();
+    });
+    const applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.className = 'btn btn-primary';
+    applyBtn.textContent = 'Appliquer';
+    applyBtn.addEventListener('click', () => {
+      onApply(draft);
+      close();
+    });
+    actions.append(resetBtn, applyBtn);
+
+    body.append(statusSec, raritySec, altSec, actions);
+  }
+
+  render();
   overlay.appendChild(sheet);
   frame.appendChild(overlay);
 }

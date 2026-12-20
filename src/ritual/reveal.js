@@ -7,7 +7,7 @@
  */
 import { createCardBackElement, createCardElement } from '../ui/card.js';
 import { attachHolo } from '../ui/holo.js';
-import { renderRarityIcon, renderTypeBadge } from '../ui/icons.js';
+import { ICONS, renderRarityIcon, renderTypeBadge } from '../ui/icons.js';
 import { playCardSlide, playRarityReveal } from './sfx.js';
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -63,7 +63,10 @@ export function mountReveal(container, { set, pack, onDone }) {
     advancing = false;
 
     const card = pack.cards[index];
-    const isHit = card.rarity === 'UR' || card.rarity === 'LR' || Boolean(pack.isRainbow);
+    const isSSR = card.rarity === 'SSR';
+    const isUR = card.rarity === 'UR';
+    const isLR = card.rarity === 'LR' || Boolean(pack.isRainbow);
+    const isHit = isUR || isLR;
     counter.textContent = `${index + 1} / ${total}`;
     nextBtn.textContent = index === total - 1 ? 'Voir le récapitulatif' : 'Suivante';
     stage.classList.toggle('is-landscape', Boolean(card.isLandscape));
@@ -104,8 +107,16 @@ export function mountReveal(container, { set, pack, onDone }) {
     slot.dataset.testid = 'reveal-card';
     slot.dataset.rarity = card.rarity;
 
+    const flipClass = isLR
+      ? 'is-flipping-lr'
+      : isUR
+        ? 'is-flipping-ur'
+        : isSSR
+          ? 'is-flipping-ssr'
+          : 'is-flipping';
+
     const flipper = document.createElement('div');
-    flipper.className = `reveal-flipper ${isHit ? 'is-flipping-hit' : 'is-flipping'}`;
+    flipper.className = `reveal-flipper ${flipClass}`;
 
     const frontWrap = document.createElement('div');
     frontWrap.className = 'reveal-face reveal-face--front';
@@ -128,29 +139,50 @@ export function mountReveal(container, { set, pack, onDone }) {
       slot.appendChild(stamp);
     }
 
-    // Aura & 12 particules holo pour UR / LR / Booster Arc-en-Ciel
+    // Mises en scène graduées : SSR (flash lilas), UR (onde + rayons), LR/Arc-en-Ciel (double onde + rayons + couronne)
+    if (isSSR) {
+      const wave = document.createElement('div');
+      wave.className = 'reveal-shockwave reveal-shockwave--ssr';
+      wave.setAttribute('aria-hidden', 'true');
+      stage.appendChild(wave);
+    }
+
     if (isHit) {
+      const rays = document.createElement('div');
+      rays.className = `reveal-rays ${isLR ? 'reveal-rays--lr' : 'reveal-rays--ur'}`;
+      rays.setAttribute('aria-hidden', 'true');
+      stage.appendChild(rays);
+
+      const wave = document.createElement('div');
+      wave.className = `reveal-shockwave ${isLR ? 'reveal-shockwave--lr' : 'reveal-shockwave--ur'}`;
+      wave.setAttribute('aria-hidden', 'true');
+      stage.appendChild(wave);
+
+      if (isLR) {
+        const wave2 = document.createElement('div');
+        wave2.className = 'reveal-shockwave reveal-shockwave--lr reveal-shockwave--delay';
+        wave2.setAttribute('aria-hidden', 'true');
+        stage.appendChild(wave2);
+
+        const crown = document.createElement('div');
+        crown.className = 'reveal-crown-drop';
+        crown.setAttribute('aria-hidden', 'true');
+        crown.innerHTML = ICONS.crown;
+        slot.appendChild(crown);
+      }
+
       const aura = document.createElement('div');
       aura.className = 'reveal-hit-aura';
       aura.dataset.rarity = pack.isRainbow ? 'rainbow' : card.rarity;
       aura.setAttribute('aria-hidden', 'true');
       stage.appendChild(aura);
 
-      const burstCoords = [
-        [-118, -96],
-        [-84, -138],
-        [-32, -150],
-        [36, -148],
-        [92, -132],
-        [124, -84],
-        [-130, -10],
-        [132, -6],
-        [-106, 74],
-        [110, 72],
-        [-52, 128],
-        [54, 124],
-      ];
-      for (const [bx, by] of burstCoords) {
+      const particleCount = isLR ? 18 : 14;
+      for (let p = 0; p < particleCount; p++) {
+        const angle = (p / particleCount) * Math.PI * 2;
+        const radius = isLR ? 128 + (p % 3) * 18 : 112 + (p % 2) * 20;
+        const bx = Math.round(Math.cos(angle) * radius);
+        const by = Math.round(Math.sin(angle) * radius);
         const particle = document.createElement('span');
         particle.className = 'reveal-particle';
         particle.style.setProperty('--bx', `${bx}px`);

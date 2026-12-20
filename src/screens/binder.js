@@ -1,12 +1,14 @@
 /**
- * Écran 2 — Mes cartes (classeur album numéroté, mode Toutes 609 cartes,
- * recherche rapide, filtres des 6 types de cartes, Variantes ※, raretés,
- * grille paysage 2 colonnes pour les cartes Histoire et modale 3D).
+ * Écran 3 — Mes cartes (en-tête compact pour afficher la grille dès le haut) :
+ * - Ligne 1 : sélecteur d'extension natif stylisé + compteur X / N + barre fine
+ * - Ligne 2 : recherche + bouton Filtres (feuille avancée) + bouton Échanger
+ * - Rangée rapide des 6 types de cartes
+ * - Grille paysage 2 colonnes pour Histoire, album 3 colonnes sinon.
  */
 import { CONFIG } from '../config.js';
 import { createCardElement } from '../ui/card.js';
 import { ICONS, renderRarityIcon, renderTypeIcon } from '../ui/icons.js';
-import { openExchangeSheet, openInspectModal } from '../ui/modal.js';
+import { openBinderFiltersSheet, openExchangeSheet, openInspectModal } from '../ui/modal.js';
 
 const ALL_SETS_ID = '__all__';
 
@@ -30,17 +32,42 @@ export function renderBinder(
   const root = document.createElement('section');
   root.className = 'binder-screen';
 
-  // En-tête progression & échange
+  // En-tête compact (2 lignes seulement)
   const header = document.createElement('header');
   header.className = 'binder-header pearl-panel';
 
-  const titleRow = document.createElement('div');
-  titleRow.className = 'binder-title-row';
-  const heading = document.createElement('h1');
+  const topRow = document.createElement('div');
+  topRow.className = 'binder-top-row';
+
+  const setSelect = document.createElement('select');
+  setSelect.className = 'binder-set-select';
+  setSelect.setAttribute('aria-label', 'Choisir une extension');
+  setSelect.dataset.testid = 'binder-set-select';
+
+  const allTotalCount = sets.reduce((sum, s) => sum + s.cards.length, 0);
+  if (sets.length > 1) {
+    const allOpt = document.createElement('option');
+    allOpt.value = ALL_SETS_ID;
+    allOpt.textContent = `Toutes (${allTotalCount})`;
+    setSelect.appendChild(allOpt);
+  }
+  for (const set of sets) {
+    const opt = document.createElement('option');
+    opt.value = set.id;
+    opt.textContent = set.name;
+    setSelect.appendChild(opt);
+  }
+  setSelect.value = scopeId;
+  setSelect.addEventListener('change', () => {
+    scopeId = setSelect.value;
+    if (scopeId !== ALL_SETS_ID) store.selectSet(scopeId);
+    renderGrid();
+  });
+
   const progressText = document.createElement('span');
   progressText.className = 'binder-progress-text tabular';
   progressText.dataset.testid = 'binder-progress';
-  titleRow.append(heading, progressText);
+  topRow.append(setSelect, progressText);
 
   const track = document.createElement('div');
   track.className = 'progress-track';
@@ -48,23 +75,10 @@ export function renderBinder(
   fill.className = 'progress-fill';
   track.appendChild(fill);
 
-  const exchangeBtn = document.createElement('button');
-  exchangeBtn.type = 'button';
-  exchangeBtn.className = 'btn exchange-trigger tabular';
-  exchangeBtn.dataset.testid = 'exchange-open';
-  exchangeBtn.addEventListener('click', () => {
-    const targetSet = scopeId === ALL_SETS_ID ? store.getSelectedSet() : store.getSet(scopeId);
-    if (!targetSet) return;
-    openExchangeSheet(frame, {
-      set: targetSet,
-      store,
-      onExchanged: (cardId) => {
-        freshCardIds.add(cardId);
-      },
-    });
-  });
+  // Ligne 2 : recherche + Filtres + Échanger
+  const controlsRow = document.createElement('div');
+  controlsRow.className = 'binder-controls-row';
 
-  // Recherche rapide
   const searchWrap = document.createElement('div');
   searchWrap.className = 'binder-search-wrap';
   searchWrap.innerHTML = `<span class="binder-search-icon" aria-hidden="true">${ICONS.search}</span>`;
@@ -74,7 +88,7 @@ export function renderBinder(
   searchInput.name = 'card-search';
   searchInput.autocomplete = 'off';
   searchInput.spellcheck = false;
-  searchInput.placeholder = 'Rechercher une carte, un code ou une espèce…';
+  searchInput.placeholder = 'Rechercher…';
   searchInput.setAttribute('aria-label', 'Rechercher dans le classeur');
   searchInput.dataset.testid = 'binder-search';
 
@@ -97,106 +111,54 @@ export function renderBinder(
     renderGrid();
     searchInput.focus();
   });
-
   searchWrap.append(searchInput, clearSearchBtn);
-  header.append(titleRow, track, exchangeBtn, searchWrap);
 
-  // Sélecteur d'extensions (Toutes + 10 extensions)
-  const setStrip = document.createElement('div');
-  setStrip.className = 'set-strip';
-  setStrip.setAttribute('role', 'group');
-  setStrip.setAttribute('aria-label', 'Filtrer par extension');
-
-  const allTotalCount = sets.reduce((sum, s) => sum + s.cards.length, 0);
-  const setPillButtons = [];
-  if (sets.length > 1) {
-    const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.className = 'set-pill tabular';
-    allBtn.dataset.setId = ALL_SETS_ID;
-    allBtn.textContent = `Toutes (${allTotalCount})`;
-    allBtn.addEventListener('click', () => {
-      scopeId = ALL_SETS_ID;
-      renderGrid();
+  const filtersBtn = document.createElement('button');
+  filtersBtn.type = 'button';
+  filtersBtn.className = 'btn btn-secondary binder-action-btn';
+  filtersBtn.dataset.testid = 'filters-open';
+  filtersBtn.addEventListener('click', () => {
+    openBinderFiltersSheet(frame, {
+      state: { statusFilter, rarityFilter, altOnly },
+      onApply: (next) => {
+        statusFilter = next.statusFilter;
+        rarityFilter = next.rarityFilter;
+        altOnly = next.altOnly;
+        renderGrid();
+      },
     });
-    setStrip.appendChild(allBtn);
-    setPillButtons.push(allBtn);
-  }
-  for (const set of sets) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'set-pill';
-    btn.dataset.setId = set.id;
-    btn.textContent = set.code || set.name;
-    btn.title = set.name;
-    btn.addEventListener('click', () => {
-      scopeId = set.id;
-      store.selectSet(set.id);
-      renderGrid();
-    });
-    setStrip.appendChild(btn);
-    setPillButtons.push(btn);
-  }
+  });
 
-  // Barre de filtres par Type de carte (les 6 types)
+  const exchangeBtn = document.createElement('button');
+  exchangeBtn.type = 'button';
+  exchangeBtn.className = 'btn exchange-trigger binder-action-btn tabular';
+  exchangeBtn.dataset.testid = 'exchange-open';
+  exchangeBtn.addEventListener('click', () => {
+    const targetSet = scopeId === ALL_SETS_ID ? store.getSelectedSet() : store.getSet(scopeId);
+    if (!targetSet) return;
+    openExchangeSheet(frame, {
+      set: targetSet,
+      store,
+      onExchanged: (cardId) => {
+        freshCardIds.add(cardId);
+      },
+    });
+  });
+
+  controlsRow.append(searchWrap, filtersBtn, exchangeBtn);
+  header.append(topRow, track, controlsRow);
+
+  // Rangée rapide unique des 6 types de cartes
   const typeRow = document.createElement('div');
   typeRow.className = 'filter-row';
   typeRow.dataset.testid = 'type-filter-row';
   typeRow.setAttribute('role', 'group');
   typeRow.setAttribute('aria-label', 'Filtrer par type de carte');
 
-  // Barre d'état + Variantes ※ (repliée pour éviter le scroll latéral)
-  const statusRow = document.createElement('div');
-  statusRow.className = 'filter-row filter-row--wrap';
-  statusRow.setAttribute('role', 'group');
-  statusRow.setAttribute('aria-label', 'Filtrer par possession');
-  const statusButtons = [
-    { id: 'all', label: 'Toutes' },
-    { id: 'owned', label: 'Possédées' },
-    { id: 'missing', label: 'Manquantes' },
-  ].map(({ id, label }) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip';
-    btn.dataset.status = id;
-    btn.textContent = label;
-    btn.addEventListener('click', () => {
-      statusFilter = id;
-      renderGrid();
-    });
-    statusRow.appendChild(btn);
-    return btn;
-  });
-
-  const altBtn = document.createElement('button');
-  altBtn.type = 'button';
-  altBtn.className = 'chip';
-  altBtn.dataset.testid = 'filter-alt';
-  altBtn.textContent = 'Variantes ※';
-  altBtn.addEventListener('click', () => {
-    altOnly = !altOnly;
-    renderGrid();
-  });
-  statusRow.appendChild(altBtn);
-
-  // Barre des 5 raretés (repliée pour éviter le scroll latéral)
-  const rarityRow = document.createElement('div');
-  rarityRow.className = 'filter-row filter-row--wrap';
-  rarityRow.setAttribute('role', 'group');
-  rarityRow.setAttribute('aria-label', 'Filtrer par rareté');
-  const rarityButtons = CONFIG.RARITIES.map((rarity) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip';
-    btn.dataset.rarity = rarity;
-    btn.innerHTML = `${renderRarityIcon(rarity)}<span>${rarity}</span>`;
-    btn.addEventListener('click', () => {
-      rarityFilter = rarityFilter === rarity ? null : rarity;
-      renderGrid();
-    });
-    rarityRow.appendChild(btn);
-    return btn;
-  });
+  // Ligne de filtres actifs (affichée uniquement si un filtre avancé est actif)
+  const activeFiltersRow = document.createElement('div');
+  activeFiltersRow.className = 'active-filters-row';
+  activeFiltersRow.hidden = true;
 
   // Page d'album
   const page = document.createElement('div');
@@ -205,9 +167,7 @@ export function renderBinder(
   grid.className = 'binder-grid';
   page.appendChild(grid);
 
-  root.append(header);
-  if (sets.length > 1) root.append(setStrip);
-  root.append(typeRow, statusRow, rarityRow, page);
+  root.append(header, typeRow, activeFiltersRow, page);
   container.appendChild(root);
 
   function getActiveCards() {
@@ -229,7 +189,7 @@ export function renderBinder(
     allTypeBtn.type = 'button';
     allTypeBtn.className = 'chip chip--type';
     allTypeBtn.setAttribute('aria-pressed', typeFilter === null ? 'true' : 'false');
-    allTypeBtn.textContent = `Tous types`;
+    allTypeBtn.textContent = 'Tous';
     allTypeBtn.addEventListener('click', () => {
       typeFilter = null;
       renderGrid();
@@ -255,6 +215,42 @@ export function renderBinder(
     }
   }
 
+  function renderActiveFilters() {
+    const chips = [];
+    if (statusFilter === 'owned') chips.push('Possédées');
+    if (statusFilter === 'missing') chips.push('Manquantes');
+    if (rarityFilter) chips.push(`Rareté ${rarityFilter}`);
+    if (altOnly) chips.push('Variantes ※');
+
+    filtersBtn.textContent = chips.length > 0 ? `Filtres (${chips.length})` : 'Filtres';
+
+    if (chips.length === 0) {
+      activeFiltersRow.hidden = true;
+      activeFiltersRow.innerHTML = '';
+      return;
+    }
+
+    activeFiltersRow.hidden = false;
+    activeFiltersRow.innerHTML = '';
+    for (const label of chips) {
+      const tag = document.createElement('span');
+      tag.className = 'active-filter-tag';
+      tag.textContent = label;
+      activeFiltersRow.appendChild(tag);
+    }
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'btn-quiet';
+    clearBtn.textContent = 'Réinitialiser';
+    clearBtn.addEventListener('click', () => {
+      statusFilter = 'all';
+      rarityFilter = null;
+      altOnly = false;
+      renderGrid();
+    });
+    activeFiltersRow.appendChild(clearBtn);
+  }
+
   function matchesSearch(card) {
     if (!searchQuery) return true;
     const hay = [
@@ -278,28 +274,18 @@ export function renderBinder(
     const total = activeCards.length;
     const ownedCount = activeCards.filter((card) => store.getQuantity(card.id) > 0).length;
 
-    heading.textContent = currentSet ? currentSet.name : 'Toute la collection';
-    progressText.textContent = `${ownedCount} / ${total} cartes`;
+    setSelect.value = scopeId;
+    progressText.textContent = `${ownedCount} / ${total}`;
     fill.style.width = `${total > 0 ? Math.round((ownedCount / total) * 100) : 0}%`;
 
     const exchangeSet = currentSet || store.getSelectedSet();
     const pts = exchangeSet ? store.getPoints(exchangeSet.id) : 0;
-    exchangeBtn.textContent = currentSet
-      ? `Échanger des Points Booster (${pts} pts)`
-      : `Échanger · ${exchangeSet?.code || ''} (${pts} pts)`;
-
-    for (const btn of setPillButtons) {
-      btn.setAttribute('aria-pressed', btn.dataset.setId === scopeId ? 'true' : 'false');
-    }
-    for (const btn of statusButtons) {
-      btn.setAttribute('aria-pressed', btn.dataset.status === statusFilter ? 'true' : 'false');
-    }
-    altBtn.setAttribute('aria-pressed', altOnly ? 'true' : 'false');
-    for (const btn of rarityButtons) {
-      btn.setAttribute('aria-pressed', btn.dataset.rarity === rarityFilter ? 'true' : 'false');
-    }
+    exchangeBtn.textContent = `${pts} pts`;
+    exchangeBtn.title = `Échanger des Points Booster (${pts} pts)`;
+    exchangeBtn.setAttribute('aria-label', `Échanger des Points Booster (${pts} pts disponibles)`);
 
     renderTypeChips(activeCards);
+    renderActiveFilters();
 
     const filtered = activeCards.filter((card) => {
       const owned = store.getQuantity(card.id) > 0;

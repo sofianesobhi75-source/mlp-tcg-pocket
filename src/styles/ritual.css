@@ -719,8 +719,16 @@
   animation: card-flip-in 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.reveal-flipper.is-flipping-hit {
-  animation: card-flip-hit 520ms cubic-bezier(0.2, 1.08, 0.32, 1) forwards;
+.reveal-flipper.is-flipping-ssr {
+  animation: card-flip-ssr 400ms cubic-bezier(0.22, 1.06, 0.34, 1) forwards;
+}
+
+.reveal-flipper.is-flipping-ur {
+  animation: card-flip-ur 520ms cubic-bezier(0.2, 1.08, 0.32, 1) forwards;
+}
+
+.reveal-flipper.is-flipping-lr {
+  animation: card-flip-lr 620ms cubic-bezier(0.18, 1.12, 0.3, 1) forwards;
 }
 
 @keyframes card-flip-in {
@@ -732,15 +740,164 @@
   }
 }
 
-@keyframes card-flip-hit {
+@keyframes card-flip-ssr {
   0% {
-    transform: rotateY(180deg) scale(0.9);
+    transform: rotateY(180deg) scale(0.91);
   }
-  55% {
-    transform: rotateY(-12deg) scale(1.06);
+  65% {
+    transform: rotateY(-6deg) scale(1.03);
   }
   100% {
     transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes card-flip-ur {
+  0% {
+    transform: rotateY(180deg) scale(0.88);
+  }
+  58% {
+    transform: rotateY(-10deg) scale(1.06);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes card-flip-lr {
+  0% {
+    transform: rotateY(360deg) scale(0.84);
+  }
+  52% {
+    transform: rotateY(-14deg) scale(1.08);
+  }
+  78% {
+    transform: rotateY(5deg) scale(1.02);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+/* Ondes de choc & rayons lumineux gradués (SSR / UR / LR) */
+.reveal-shockwave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.35);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  animation: shockwave-expand 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reveal-shockwave--ssr {
+  border: 3px solid rgba(201, 134, 234, 0.9);
+  box-shadow: 0 0 22px rgba(172, 81, 214, 0.7);
+}
+
+.reveal-shockwave--ur {
+  border: 4px solid rgba(255, 126, 196, 0.95);
+  box-shadow: 0 0 30px rgba(232, 75, 147, 0.78);
+}
+
+.reveal-shockwave--lr {
+  border: 4px solid #ffe285;
+  box-shadow:
+    0 0 34px rgba(234, 181, 40, 0.9),
+    0 0 54px rgba(255, 126, 196, 0.5) inset;
+}
+
+.reveal-shockwave--delay {
+  animation-delay: 160ms;
+}
+
+@keyframes shockwave-expand {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+.reveal-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.48;
+  animation: rays-spin 10s linear infinite;
+}
+
+.reveal-rays--ur {
+  background: repeating-conic-gradient(
+    rgba(255, 126, 196, 0.36) 0deg 14deg,
+    transparent 14deg 30deg,
+    rgba(95, 212, 255, 0.3) 30deg 44deg,
+    transparent 44deg 60deg
+  );
+  mask-image: radial-gradient(circle, black 0%, black 34%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle, black 0%, black 34%, transparent 70%);
+}
+
+.reveal-rays--lr {
+  background: repeating-conic-gradient(
+    rgba(255, 226, 133, 0.5) 0deg 12deg,
+    transparent 12deg 24deg,
+    rgba(255, 126, 196, 0.32) 24deg 36deg,
+    transparent 36deg 48deg
+  );
+  mask-image: radial-gradient(circle, black 0%, black 38%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, black 0%, black 38%, transparent 72%);
+}
+
+@keyframes rays-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.reveal-crown-drop {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  color: #ffe285;
+  filter: drop-shadow(0 0 14px rgba(234, 181, 40, 0.95));
+  pointer-events: none;
+  z-index: 14;
+  animation: crown-drop-in 680ms cubic-bezier(0.18, 1.38, 0.36, 1) forwards;
+}
+
+.reveal-crown-drop svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes crown-drop-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -32px) scale(1.6) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 2px) scale(1.04) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(0deg);
   }
 }
 

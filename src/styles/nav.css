@@ -1,4 +1,4 @@
-/* Barre de navigation inférieure flottante façon Pokémon TCG Pocket */
+/* Barre de navigation inférieure flottante à 4 onglets façon Pokémon TCG Pocket */
 .bottom-nav {
   isolation: isolate;
   position: absolute;
@@ -7,10 +7,10 @@
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 20;
   height: 62px;
-  padding: 6px;
+  padding: 5px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
   border-radius: var(--radius-pill);
   background: hsla(var(--hue-base), 100%, 100%, 0.92);
   backdrop-filter: blur(16px);
@@ -27,11 +27,12 @@
   justify-content: center;
   gap: 2px;
   min-height: 44px;
+  padding: 0 4px;
   border-radius: var(--radius-pill);
   color: var(--twilight-soft);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 11.5px;
+  font-size: 11px;
   white-space: nowrap;
   flex-shrink: 0;
   transition: background-color 160ms ease, color 160ms ease, transform 160ms ease,
@@ -43,8 +44,8 @@
 }
 
 .nav-tab svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 

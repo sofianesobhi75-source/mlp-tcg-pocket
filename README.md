@@ -5,7 +5,13 @@ Simulateur solo **100 % collection** (sans combat ni statistiques d’attaque/d�
 ## Fonctionnalités
 
 - **Design tactile façon *Pokémon TCG Pocket*** : surfaces nacrées néomorphiques, ciel pastel illustré (`brand/hero-sky-day.webp`), scène nocturne étoilée pour le rituel (`brand/hero-sky-night.webp`), barre inférieure flottante en verre dépoli et niveau collectionneur avec barre d’XP.
-- **Les 10 boosters illustrés** : `BP01 · Fantasy Wonderland` (visuel officiel `BP01-a2.webp`) et sachets foil illustrés dédiés pour `BP02 · Discord!!!`, `SD01 · Friendships Begin`, `PR · Édition Promo`, et les 6 boosters Héroïnes (`SD01A` à `SD01F`). Carrousel horizontal tactile à l’Accueil, feuille *Catalogue des 10 boosters* catégorisée, et fiche *Aperçu du booster* (types contenus + 4 cartes vedettes).
+- **Architecture épurée à 4 onglets** :
+  - **Accueil** : tient sur un seul écran (`430 × 932`), HUD compact (`Niv. X`, vitalité, sabliers, `+ Libre`), grande vitrine centrale du booster actif et raccourcis *Contenu & taux* / *Tous (10)*.
+  - **Boosters** : catalogue complet des 10 séries classées par catégorie (*Extensions principales*, *Collections spéciales*, *Boosters Héroïnes*), accès direct à *Détails* (types, cartes vedettes, tableau des taux) et ouverture.
+  - **Mes cartes** : en-tête compact (`<select>` d’extension, recherche, feuille *Filtres* avancés, échange des Points Booster) et barre rapide des 6 types pour afficher la grille dès le haut de l’écran.
+  - **Profil** : *Passe Collectionneur* illustré et barre segmentée (*Vitrine & stats*, *Types & raretés*, *10 Boosters*).
+- **Textures physiques & animations rares** : foil brossé (`SR`), gravure croisée *etched diamond* (`SSR` + flash lilas), vagues prismatiques + étoiles à 4 branches (`UR` + onde & rayons rotatifs), filigrane royal doré guilloché + poussière de diamant (`LR` + double onde, rayons solaires & couronne animée), et scintillement bonus pour les variantes secrètes `※`.
+- **Les 10 boosters illustrés** : `BP01 · Fantasy Wonderland` (visuel officiel `BP01-a2.webp`) et sachets foil illustrés dédiés pour `BP02 · Discord!!!`, `SD01 · Friendships Begin`, `PR · Édition Promo`, et les 6 boosters Héroïnes (`SD01A` à `SD01F`).
 - **Les 6 types de cartes Kayou (609 cartes, 0 stat de combat)** : `Personnage` (`Character`, 335), `Événement` (`Event`, 83), `Histoire` (`Story`, 72 — **format paysage 1075×780** non rogné), `Scène` (`Scene`, 54 — dos dédié `back_scene.webp`), `Héroïne` (`Main Character`, 36) et `Objet` (`Item`, 29), plus filtre `Variantes ※` (136 cartes alternatives/secrètes) et traits/espèces en français.
 - **Vitalité Booster & sabliers** : 2 emplacements maximum, recharge automatique de 15 minutes par booster calculée par horodatage, Sabliers Booster (−5 min) et bouton `+ Libre` pour tester sans blocage.
 - **Rituel d’ouverture en 5 étapes** :

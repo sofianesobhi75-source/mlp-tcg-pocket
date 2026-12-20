@@ -1,11 +1,12 @@
 /**
- * Cadre applicatif, barre de navigation inférieure à 3 onglets et routage.
+ * Cadre applicatif, barre de navigation inférieure flottante à 4 onglets et routage.
  */
 import { ICONS } from './icons.js';
 import { mountToastLayer } from './toast.js';
 
 const TABS = [
   { id: 'home', label: 'Accueil', icon: ICONS.home, testId: 'nav-home' },
+  { id: 'boosters', label: 'Boosters', icon: ICONS.layers, testId: 'nav-boosters' },
   { id: 'binder', label: 'Mes cartes', icon: ICONS.binder, testId: 'nav-binder' },
   { id: 'profile', label: 'Profil', icon: ICONS.profile, testId: 'nav-profile' },
 ];

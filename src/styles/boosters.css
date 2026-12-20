@@ -1,0 +1,193 @@
+/* Onglet dédié Boosters — Catalogue des 10 séries & feuille Détails/Taux */
+.boosters-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+}
+
+.boosters-header {
+  padding: var(--pad-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.boosters-header h1 {
+  font-size: 20px;
+}
+
+.boosters-header p {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--twilight-soft);
+}
+
+.boosters-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boosters-group-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--twilight-soft);
+  padding: 0 2px;
+}
+
+.boosters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.booster-card {
+  position: relative;
+  isolation: isolate;
+  padding: 12px 10px 10px;
+  border-radius: 20px;
+  background: var(--surface-pearl);
+  border: 1.5px solid hsla(var(--hue-base), 100%, 100%, 0.94);
+  box-shadow: var(--shadow-pearl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.booster-card.is-selected {
+  border-color: var(--pinkie);
+  background: linear-gradient(180deg, #fff1f8 0%, #fff7fb 36%, var(--white) 100%);
+  box-shadow: 0 0 0 2px rgba(232, 75, 147, 0.2), 0 8px 20px rgba(232, 75, 147, 0.22);
+}
+
+.booster-card-thumb {
+  width: 104px;
+  height: 172px;
+  cursor: pointer;
+}
+
+.booster-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.15;
+  color: var(--twilight);
+}
+
+.booster-card-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--twilight-soft);
+  line-height: 1.2;
+}
+
+.booster-card-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.booster-card-actions .btn {
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* Feuille Détails & Taux du booster */
+.detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--cloud);
+  border: 1px solid var(--twilight-line);
+}
+
+.detail-pack-thumb {
+  width: 72px;
+  height: 118px;
+  flex-shrink: 0;
+}
+
+.detail-hero-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-hero-meta h3 {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.detail-hero-meta p {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--twilight-soft);
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-section-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--twilight);
+}
+
+.odds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--twilight-line);
+}
+
+.odds-table th,
+.odds-table td {
+  padding: 7px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--twilight-line);
+}
+
+.odds-table th:first-child,
+.odds-table td:first-child {
+  text-align: left;
+  padding-left: 10px;
+}
+
+.odds-table thead th {
+  background: var(--cloud);
+  color: var(--twilight-soft);
+  font-weight: 800;
+}
+
+.odds-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.odds-rainbow-row {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 126, 196, 0.14),
+    rgba(255, 226, 133, 0.18),
+    rgba(93, 211, 172, 0.14),
+    rgba(95, 212, 255, 0.14)
+  );
+}

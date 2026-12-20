@@ -292,7 +292,9 @@
   font-size: 7px;
 }
 
-/* Couches holographiques */
+/* Couches optiques & textures physiques progressives par rareté */
+.holo-texture,
+.holo-sparkle,
 .holo-shine,
 .holo-glare {
   position: absolute;
@@ -304,31 +306,73 @@
 .holo-glare {
   background: radial-gradient(
     circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.5) 0%,
     rgba(255, 255, 255, 0.14) 26%,
     transparent 62%
   );
   mix-blend-mode: soft-light;
-  opacity: calc(0.18 + var(--dist) * 0.65);
+  opacity: calc(0.18 + var(--dist) * 0.62);
 }
 
+/* R — vernis satiné léger pour valoriser les raretés supérieures */
 .card-face[data-rarity='R'] .holo-shine {
   display: none;
 }
 
-.card-face[data-rarity='SR'] .holo-shine {
-  background: linear-gradient(
-    125deg,
-    transparent 15%,
-    rgba(166, 232, 255, 0.42) 45%,
-    rgba(255, 255, 255, 0.5) 50%,
-    rgba(166, 232, 255, 0.25) 56%,
-    transparent 82%
+/* SR — Foil brossé argent/cyan (micro-stries diagonales + balayage doux) */
+.card-face[data-rarity='SR'] .holo-texture {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0 1px,
+    transparent 1px 4px
   );
-  background-size: 200% 200%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: soft-light;
-  opacity: calc(0.42 + var(--dist) * 0.5);
+  opacity: 0.65;
+}
+
+.card-face[data-rarity='SR'] .holo-shine {
+  background: linear-gradient(
+    120deg,
+    transparent 18%,
+    rgba(166, 232, 255, 0.36) 44%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(166, 232, 255, 0.24) 56%,
+    transparent 82%
+  );
+  background-size: 220% 220%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: soft-light;
+  opacity: calc(0.45 + var(--dist) * 0.45);
+  animation: sr-sweep 5.8s ease-in-out infinite;
+}
+
+@keyframes sr-sweep {
+  0%,
+  100% {
+    background-position: 10% 20%;
+  }
+  50% {
+    background-position: 90% 80%;
+  }
+}
+
+/* SSR — Gravure croisée Etched Diamond Foil (relief losange Kayou) */
+.card-face[data-rarity='SSR'] .holo-texture {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.14) 0 1px,
+      transparent 1px 6px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(214, 152, 255, 0.16) 0 1px,
+      transparent 1px 6px
+    );
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: overlay;
+  opacity: calc(0.42 + var(--dist) * 0.36);
 }
 
 .card-face[data-rarity='SSR'] .holo-shine {
@@ -336,14 +380,44 @@
     115deg,
     rgba(255, 255, 255, 0) 0%,
     rgba(220, 175, 255, 0.36) 8%,
-    rgba(255, 255, 255, 0.45) 14%,
-    rgba(128, 224, 255, 0.32) 22%,
+    rgba(255, 255, 255, 0.48) 14%,
+    rgba(128, 224, 255, 0.34) 22%,
     rgba(255, 255, 255, 0) 30%
   );
-  background-size: 220% 220%;
+  background-size: 240% 240%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: overlay;
-  opacity: calc(0.55 + var(--dist) * 0.45);
+  opacity: calc(0.5 + var(--dist) * 0.42);
+  animation: ssr-drift 6.4s linear infinite;
+}
+
+@keyframes ssr-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* UR — Vagues prismatiques micro-gravées + étoiles à 4 branches */
+.card-face[data-rarity='UR'] .holo-texture {
+  background-image:
+    repeating-radial-gradient(
+      circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.16) 0 1.2px,
+      transparent 1.2px 7px
+    ),
+    repeating-linear-gradient(
+      60deg,
+      rgba(255, 130, 210, 0.12) 0 2px,
+      transparent 2px 8px
+    );
+  mix-blend-mode: overlay;
+  opacity: calc(0.45 + var(--dist) * 0.38);
 }
 
 .card-face[data-rarity='UR'] .holo-shine {
@@ -359,21 +433,36 @@
   background-size: 240% 240%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: color-dodge;
-  opacity: calc(0.28 + var(--dist) * 0.56);
+  opacity: calc(0.24 + var(--dist) * 0.52);
+}
+
+.card-face[data-rarity='UR'] .holo-sparkle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M16 4l2 8 8 2-8 2-2 8-2-8-8-2 8-2z' fill='rgba(255,255,255,0.85)'/%3E%3Cpath d='M48 34l1.5 5.5 5.5 1.5-5.5 1.5-1.5 5.5-1.5-5.5-5.5-1.5 5.5-1.5z' fill='rgba(255,230,145,0.85)'/%3E%3Ccircle cx='46' cy='16' r='1.8' fill='rgba(255,158,218,0.85)'/%3E%3Ccircle cx='18' cy='48' r='1.6' fill='rgba(125,224,255,0.85)'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  background-position: calc(100% - var(--mx)) calc(100% - var(--my));
+  mix-blend-mode: screen;
+  opacity: calc(0.28 + var(--dist) * 0.52);
+  animation: sparkle-twinkle 3.2s ease-in-out infinite;
+}
+
+/* LR — Filigrane royal doré guilloché + poussière de diamant + bordure coulante */
+.card-face[data-rarity='LR'] .holo-texture {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 2L46 24L24 46L2 24Z' fill='none' stroke='rgba(255,226,133,0.42)' stroke-width='0.9'/%3E%3Cpath d='M24 10L38 24L24 38L10 24Z' fill='none' stroke='rgba(255,250,210,0.34)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='2.2' fill='rgba(255,235,150,0.45)'/%3E%3C/svg%3E");
+  background-size: 44px 44px;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: soft-light;
+  opacity: calc(0.5 + var(--dist) * 0.42);
 }
 
 .card-face[data-rarity='LR'] .holo-shine {
   background-image:
-    radial-gradient(circle at 22% 28%, rgba(255, 250, 200, 0.8) 0 1.4px, transparent 2.5px),
-    radial-gradient(circle at 74% 38%, rgba(255, 232, 132, 0.85) 0 1.6px, transparent 2.8px),
-    radial-gradient(circle at 46% 72%, rgba(255, 255, 255, 0.82) 0 1.5px, transparent 2.6px),
     repeating-linear-gradient(
       115deg,
-      rgba(255, 214, 92, 0.55) 0%,
-      rgba(255, 118, 198, 0.45) 16%,
-      rgba(111, 214, 181, 0.45) 32%,
-      rgba(76, 184, 230, 0.48) 48%,
-      rgba(255, 214, 92, 0.55) 64%
+      rgba(255, 214, 92, 0.52) 0%,
+      rgba(255, 118, 198, 0.42) 16%,
+      rgba(111, 214, 181, 0.42) 32%,
+      rgba(76, 184, 230, 0.46) 48%,
+      rgba(255, 214, 92, 0.52) 64%
     ),
     conic-gradient(
       from 45deg at var(--mx) var(--my),
@@ -383,10 +472,39 @@
       #ff9ad0,
       #f8d35e
     );
-  background-size: 110px 110px, 90px 90px, 130px 130px, 240% 240%, 100% 100%;
+  background-size: 240% 240%, 100% 100%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: color-dodge;
-  opacity: calc(0.45 + var(--dist) * 0.5);
+  opacity: calc(0.36 + var(--dist) * 0.5);
+}
+
+.card-face[data-rarity='LR'] .holo-sparkle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M14 3l2.2 8.2L24.5 13.5l-8.3 2.2L14 24l-2.2-8.3L3.5 13.5l8.3-2.3z' fill='rgba(255,244,184,0.95)'/%3E%3Cpath d='M42 29l1.8 6.2 6.2 1.8-6.2 1.8L42 45l-1.8-6.2-6.2-1.8 6.2-1.8z' fill='rgba(255,214,92,0.95)'/%3E%3Ccircle cx='44' cy='12' r='1.8' fill='rgba(255,255,255,0.92)'/%3E%3Ccircle cx='14' cy='44' r='1.8' fill='rgba(255,226,133,0.9)'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  background-position: calc(100% - var(--mx)) calc(100% - var(--my));
+  mix-blend-mode: screen;
+  opacity: calc(0.38 + var(--dist) * 0.52);
+  animation: sparkle-twinkle 2.6s ease-in-out infinite;
+}
+
+/* Bonus Variantes secrètes ※ : scintillement supplémentaire même sur SSR ※ */
+.card-face[data-alt='true']:not([data-rarity='UR']):not([data-rarity='LR']) .holo-sparkle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M20 8l1.6 6 6 1.6-6 1.6-1.6 6-1.6-6-6-1.6 6-1.6z' fill='rgba(255,242,190,0.85)'/%3E%3Ccircle cx='48' cy='44' r='2' fill='rgba(255,255,255,0.88)'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  background-position: calc(100% - var(--mx)) calc(100% - var(--my));
+  mix-blend-mode: screen;
+  opacity: calc(0.24 + var(--dist) * 0.48);
+  animation: sparkle-twinkle 3.8s ease-in-out infinite;
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    filter: brightness(0.9);
+  }
+  50% {
+    filter: brightness(1.38);
+  }
 }
 
 .card-face[data-rarity='LR']::after {
@@ -394,7 +512,7 @@
   position: absolute;
   inset: -2px;
   border-radius: inherit;
-  border: 2px solid rgba(255, 230, 128, 0.85);
+  border: 2px solid rgba(255, 230, 128, 0.9);
   pointer-events: none;
   animation: crown-shimmer 2.8s ease-in-out infinite;
 }

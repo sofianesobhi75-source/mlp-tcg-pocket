@@ -1,9 +1,10 @@
-/* Écran Accueil — HUD Collectionneur, carrousel des 10 boosters & aperçu */
+/* Écran Accueil épuré — tient dans un seul écran 430×932 */
 .home-screen {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--gap-section);
+  justify-content: space-between;
+  gap: 10px;
 }
 
 /* Bloc 1 : En-tête Collectionneur & Vitalité */
@@ -324,6 +325,46 @@
   height: 18px;
 }
 
+/* Bloc 2 : Grande vitrine centrale du booster (épurée) */
+.home-hero {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-index-pill,
+.hero-pts-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: hsla(var(--hue-base), 100%, 100%, 0.88);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.96);
+  color: var(--twilight);
+  box-shadow: 0 3px 10px hsla(var(--hue-base), 46%, 24%, 0.08);
+}
+
+.hero-pts-pill {
+  background: var(--crown-soft);
+  border-color: rgba(234, 181, 40, 0.5);
+  color: #6d4c00;
+}
+
+.pack-slide--hero {
+  flex: 0 0 170px;
+  height: 280px;
+}
+
 .pack-carousel {
   width: 100%;
   display: flex;
@@ -332,8 +373,69 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  padding: 10px calc(50% - 76px) 16px;
+  padding: 12px calc(50% - 85px) 18px;
   scrollbar-width: none;
+}
+
+.hero-title-box {
+  width: 100%;
+  max-width: 310px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hero-title-box h2 {
+  font-size: 20px;
+  color: var(--twilight);
+}
+
+.hero-title-box p {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--twilight-soft);
+}
+
+.hero-progress-row {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hero-progress-row .overview-bar {
+  flex: 1;
+}
+
+.hero-count {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pinkie);
+  white-space: nowrap;
+}
+
+.home-secondary-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.home-secondary-row .btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.home-secondary-row .btn svg {
+  width: 15px;
+  height: 15px;
+  color: var(--pinkie);
 }
 
 .pack-carousel::-webkit-scrollbar {

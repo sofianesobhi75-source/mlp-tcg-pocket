@@ -64,6 +64,7 @@ export function createCardElement(card, { size = 'md', setTotal = 0 } = {}) {
   face.className = `card-face card-face--${size}`;
   face.dataset.rarity = card.rarity;
   face.dataset.type = card.type || 'Character';
+  face.dataset.alt = card.isAlt ? 'true' : 'false';
   face.dataset.landscape = card.isLandscape ? 'true' : 'false';
   face.dataset.cardId = card.id;
 
@@ -131,6 +132,20 @@ export function createCardElement(card, { size = 'md', setTotal = 0 } = {}) {
     face.appendChild(img);
   } else {
     face.appendChild(createProceduralArt(card, setTotal));
+  }
+
+  if (card.rarity !== 'R' || card.isAlt) {
+    const texture = document.createElement('div');
+    texture.className = 'holo-texture';
+    texture.setAttribute('aria-hidden', 'true');
+    face.appendChild(texture);
+  }
+
+  if (card.rarity === 'UR' || card.rarity === 'LR' || card.isAlt) {
+    const sparkle = document.createElement('div');
+    sparkle.className = 'holo-sparkle';
+    sparkle.setAttribute('aria-hidden', 'true');
+    face.appendChild(sparkle);
   }
 
   const shine = document.createElement('div');
