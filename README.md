@@ -1,0 +1,155 @@
+# MLP TCG Pocket
+
+Simulateur solo **100 % collection** (sans combat ni statistiques d’attaque/défense) inspiré de l’interface, du ressenti tactile et des mécaniques de *Pokémon TCG Pocket*, adapté à l’univers *My Little Pony*.
+
+## Fonctionnalités
+
+- **Vitalité Booster & sabliers** : 2 emplacements maximum, recharge automatique de 15 minutes par booster calculée par horodatage, Sabliers Booster (−5 min) et bouton `+ Recharge libre` pour tester sans blocage.
+- **Rituel d’ouverture en 5 étapes** :
+  1. Roue 3D interactive de 10 boosters (inertie, aimantation, retournement recto/verso et un booster aléatoire au coin supérieur droit corné).
+  2. Découpe au doigt *swipe-to-tear* le long de la ligne pointillée lumineuse (bouton accessible `Découper` en repli).
+  3. Indice sur la tranche de la pile (lueur dorée pour `UR`, arc-en-ciel pour `LR` ou *Booster Arc-en-Ciel*).
+  4. Révélation carte par carte par glissement vers le haut avec tampon `NOUVEAU`.
+  5. Récapitulatif, `+5 Points Booster` animé, `+1 sablier` et animation vers le classeur.
+- **Classeur numéroté** : progression par extension, cases manquantes grisées numérotées, pastilles de quantité (`×2`, `×3`…), filtres combinables (possession et rareté), échange direct des Points Booster contre n’importe quelle carte manquante.
+- **Modale d’inspection 3D** : inclinaison souris/tactile/gyroscope et reflets holographiques progressifs selon le rang (`SR` satiné, `SSR` métallisé, `UR` prismatique, `LR` doré multicouche).
+- **Profil & vitrine** : statistiques globales, taux de complétion par rareté, vitrine de 3 cartes favorites épinglées.
+- **Persistance locale** : sauvegarde automatique complète dans `localStorage` (`mlp-tcg-pocket:v1`).
+
+## Démarrage rapide
+
+```bash
+npm install
+npm run dev
+```
+
+Autres commandes utiles :
+
+```bash
+npm run build      # Construit le dossier dist/ pour la production
+npm run preview    # Prévisualise le build de production
+npm run simulate   # Vérifie statistiquement le moteur de tirage sur 200 000 boosters
+```
+
+## Déposer tes données (`MLP-DB.json` et `cards/`)
+
+1. Place ton fichier JSON dans :
+   `public/data/MLP-DB.json`
+2. Place tes images de cartes dans :
+   `public/cards/` (par exemple `public/cards/s1/001.jpg`).
+
+En l’absence de `MLP-DB.json`, l’application active automatiquement un **mode démonstration** cohérent de 30 cartes réparties sur les 5 raretés (`R`: 12, `SR`: 8, `SSR`: 5, `UR`: 3, `LR`: 2) avec des visuels procéduraux.
+
+### Schémas JSON acceptés
+
+Le chargeur (`src/data/loader.js`) accepte quatre formats courants :
+
+1. **Recommandé — objet avec `sets`** :
+   ```json
+   {
+     "sets": [
+       {
+         "id": "s1",
+         "name": "Série 1",
+         "cards": [
+           {
+             "number": 1,
+             "name": "Twilight Sparkle",
+             "rarity": "SSR",
+             "image": "s1/001.jpg"
+           }
+         ]
+       }
+     ]
+   }
+   ```
+2. **Tableau plat de cartes** (`[ { ... }, ... ]`) regroupées par le champ `set` / `series` / `serie` / `extension` / `setName`.
+3. **Objet `{ "cards": [ ... ] }`** regroupé de la même manière.
+4. **Dictionnaire indexé par nom d’extension** (`{ "Série 1": [ ... ], "Série 2": [ ... ] }`).
+
+Les chemins d’images relatifs sont résolus depuis `cards/`. Les URL absolues (`https://…`) sont conservées telles quelles. Si une image échoue au chargement, une face procédurale de repli est affichée.
+
+### Alias de champs & raretés
+
+| Champ | Clés acceptées |
+| --- | --- |
+| Numéro | `number`, `no`, `num`, `index` |
+| Nom | `name`, `nom`, `title` |
+| Rareté | `rarity`, `rarete`, `rareté`, `rank` |
+| Image | `image`, `img`, `file`, `filename`, `picture` |
+| Personnage | `character`, `pony`, `personnage` |
+| Extension (format plat) | `set`, `series`, `serie`, `extension`, `setName` |
+
+| Rareté interne | Alias reconnus (insensibles à la casse) |
+| --- | --- |
+| `R` | `R`, `rare`, `C`, `common`, `commune`, `U`, `uncommon` |
+| `SR` | `SR`, `super rare`, `super-rare`, `superrare` |
+| `SSR` | `SSR`, `super super rare`, `super-super-rare`, `supersuperrare` |
+| `UR` | `UR`, `ultra rare`, `ultra-rare`, `ultrarare`, `HR`, `SP` |
+| `LR` | `LR`, `legendary`, `legendary rare`, `couronne`, `crown`, `CR`, `LSR`, `SGR`, `SC`, `ZR`, `XR` |
+
+Une rareté non reconnue est normalisée en `SR` avec un avertissement unique dans la console.
+
+## Moteur de tirage & économie
+
+Toutes les valeurs sont centralisées dans [`src/config.js`](src/config.js).
+
+| Emplacement | `R` | `SR` | `SSR` | `UR` | `LR` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Slots 1 à 3 | 90 % | 10 % | — | — | — |
+| Slot 4 | 65 % | 28 % | 7 % | — | — |
+| Slot 5 (*Hit*) | — | 62 % | 25 % | 10 % | 3 % |
+| Booster Arc-en-Ciel (1 % des paquets, 5 slots) | — | 35 % | 35 % | 20 % | 10 % |
+
+| Rareté | Coût d’échange (Points Booster) |
+| --- | ---: |
+| `R` | 15 pts |
+| `SR` | 35 pts |
+| `SSR` | 70 pts |
+| `UR` | 150 pts |
+| `LR` | 250 pts |
+
+Chaque booster ouvert rapporte `+5` Points Booster liés à son extension et `+1` Sablier Booster.
+
+## Persistance
+
+Toute la progression est stockée dans `localStorage` sous la clé `mlp-tcg-pocket:v1`. Tu peux la réinitialiser à tout moment depuis l’onglet **Profil** → **Réinitialiser la progression** (avec dialogue de confirmation).
+
+## Déploiement sur GitHub Pages
+
+Le projet utilise `base: './'` dans `vite.config.js` (compatible avec n’importe quel nom de dépôt) et inclut le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+1. Crée le dépôt et pousse la branche `main` :
+   ```bash
+   gh repo create mlp-tcg-pocket --public --source . --push
+   ```
+2. Active GitHub Pages via GitHub Actions dans **Settings → Pages → Source : GitHub Actions**, ou avec la CLI :
+   ```bash
+   gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow
+   ```
+3. Chaque push sur `main` déclenche automatiquement le build et la publication.
+
+Alternative manuelle : lance `npm run build` puis publie le contenu du dossier `dist/` sur ton hébergeur statique.
+
+## Structure du projet
+
+```text
+index.html
+vite.config.js
+public/
+  data/                  # MLP-DB.json
+  cards/                 # Images des cartes
+scripts/
+  simulate-draws.mjs     # Simulation statistique (200 000 paquets)
+src/
+  main.js                # Amorçage, navigation et tick 1 s
+  config.js              # Constantes de gameplay et alias
+  paths.js               # Chemins compatibles BASE_URL
+  data/                  # loader.js, demo.js
+  engine/                # rng.js, draw.js, vitality.js
+  state/                 # store.js (localStorage + pub/sub)
+  ui/                    # shell.js, card.js, booster.js, holo.js, modal.js, toast.js, icons.js
+  screens/               # home.js, binder.js, profile.js
+  ritual/                # ritual.js, wheel.js, tear.js, edge.js, reveal.js, summary.js
+  styles/                # tokens.css, base.css, frame.css, nav.css, home.css, binder.css, profile.css, holo.css, ritual.css
+```
