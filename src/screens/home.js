@@ -435,7 +435,7 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
       timerEl.textContent = 'Prêt';
       timerEl.classList.add('is-full');
     } else {
-      timerEl.textContent = `${countdown}`;
+      timerEl.textContent = `Recharge · ${countdown}`;
       timerEl.classList.remove('is-full');
     }
 
@@ -449,12 +449,22 @@ export function renderHome(container, { frame, store, source, onOpenBooster, onB
         : `${state.hourglasses} sabliers booster`,
     );
 
+    const selected = store.getSelectedSet();
+    const ownedCount = selected
+      ? selected.cards.filter((c) => store.getQuantity(c.id) > 0).length
+      : 0;
+
     if (v.charges > 0) {
       openBtn.disabled = false;
-      openBtn.textContent = `Ouvrir ${store.getSelectedSet()?.code || 'un booster'}`;
+      openBtn.textContent = `Ouvrir ${selected?.code || 'un booster'}`;
+      subcaption.textContent = `${selected?.code || ''} · ${ownedCount} / ${selected?.cards.length || 0} cartes · +${CONFIG.POINTS_PER_PACK} pts & +1 sablier`;
     } else {
       openBtn.disabled = true;
-      openBtn.textContent = `Prochain booster dans ${countdown}`;
+      openBtn.textContent = `Vide · Prochain dans ${countdown}`;
+      subcaption.textContent =
+        state.hourglasses > 0
+          ? `Utilise un sablier (−${CONFIG.HOURGLASS_MINUTES} min) ou + Libre pour ouvrir tout de suite.`
+          : 'Utilise + Libre pour recharger immédiatement.';
     }
   }
 

@@ -145,9 +145,9 @@ export function renderBinder(
   typeRow.setAttribute('role', 'group');
   typeRow.setAttribute('aria-label', 'Filtrer par type de carte');
 
-  // Barre d'état + Variantes ※
+  // Barre d'état + Variantes ※ (repliée pour éviter le scroll latéral)
   const statusRow = document.createElement('div');
-  statusRow.className = 'filter-row';
+  statusRow.className = 'filter-row filter-row--wrap';
   statusRow.setAttribute('role', 'group');
   statusRow.setAttribute('aria-label', 'Filtrer par possession');
   const statusButtons = [
@@ -179,9 +179,9 @@ export function renderBinder(
   });
   statusRow.appendChild(altBtn);
 
-  // Barre des 5 raretés
+  // Barre des 5 raretés (repliée pour éviter le scroll latéral)
   const rarityRow = document.createElement('div');
-  rarityRow.className = 'filter-row';
+  rarityRow.className = 'filter-row filter-row--wrap';
   rarityRow.setAttribute('role', 'group');
   rarityRow.setAttribute('aria-label', 'Filtrer par rareté');
   const rarityButtons = CONFIG.RARITIES.map((rarity) => {

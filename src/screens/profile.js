@@ -234,8 +234,8 @@ export function renderProfile(container, { frame, store }) {
       openConfirmDialog(frame, {
         title: 'Réinitialiser la progression ?',
         message:
-          'Toutes tes cartes, tes Points Booster, ta vitrine et tes statistiques locales seront effacés.',
-        confirmLabel: 'Réinitialiser',
+          'Action irréversible : toutes tes cartes, tes Points Booster, ta vitrine et tes statistiques locales seront définitivement supprimés.',
+        confirmLabel: 'Tout effacer',
         onConfirm: () => {
           store.reset();
           showToast('Progression réinitialisée.');

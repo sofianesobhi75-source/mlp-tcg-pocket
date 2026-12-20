@@ -2,11 +2,11 @@
 .profile-screen {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gap-section);
 }
 
 .profile-card {
-  padding: 15px;
+  padding: var(--pad-card);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -26,13 +26,19 @@
   position: relative;
   height: 118px;
   background:
-    linear-gradient(180deg, rgba(18, 12, 41, 0.12) 0%, rgba(18, 12, 41, 0.72) 100%),
+    linear-gradient(
+      180deg,
+      hsla(var(--hue-base), 56%, 11%, 0.08) 0%,
+      hsla(var(--hue-base), 56%, 11%, 0.24) 40%,
+      hsla(var(--hue-base), 56%, 11%, 0.56) 74%,
+      hsla(var(--hue-base), 56%, 11%, 0.8) 100%
+    ),
     var(--hero-ponies-bg, none) center 32% / cover no-repeat,
-    linear-gradient(135deg, #6741d9 0%, #e84b93 100%);
+    linear-gradient(135deg, #6741d9 0%, var(--pinkie) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 14px;
+  padding: var(--pad-card);
   color: var(--white);
 }
 
@@ -92,17 +98,18 @@
 
 /* Présentoir vitrine velours nocturne */
 .showcase-card {
+  isolation: isolate;
   background:
     radial-gradient(circle at 50% 0%, rgba(155, 93, 229, 0.34), transparent 62%),
-    linear-gradient(180deg, #1f1645 0%, #120c29 100%);
+    linear-gradient(180deg, var(--night-soft) 0%, hsl(var(--hue-base) 54% 14%) 55%, var(--night) 100%);
   border: 1.5px solid rgba(234, 181, 40, 0.5);
   border-radius: var(--radius-panel);
-  padding: 15px;
+  padding: var(--pad-card);
   display: flex;
   flex-direction: column;
   gap: 12px;
   color: var(--white);
-  box-shadow: 0 12px 28px rgba(18, 12, 41, 0.24);
+  box-shadow: var(--shadow-lift);
 }
 
 .showcase-card h2 {
@@ -275,8 +282,9 @@
 .reset-btn {
   width: 100%;
   color: #a62b58;
-  border: 1.5px solid rgba(232, 75, 147, 0.35);
+  border: 1.5px solid rgba(232, 75, 147, 0.4);
   background: #fff4f9;
+  box-shadow: 0 4px 12px rgba(232, 75, 147, 0.16);
 }
 
 .reset-btn:hover {

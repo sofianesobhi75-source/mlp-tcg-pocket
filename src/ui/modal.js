@@ -137,7 +137,13 @@ export function openBoosterCatalogSheet(frame, { store, onSelectSet }) {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'catalog-item';
-      if (set.id === selectedId) item.classList.add('is-selected');
+      if (set.id === selectedId) {
+        item.classList.add('is-selected');
+        const activeBadge = document.createElement('span');
+        activeBadge.className = 'catalog-active-badge';
+        activeBadge.textContent = 'Actif';
+        item.appendChild(activeBadge);
+      }
       item.dataset.setId = set.id;
 
       const thumb = document.createElement('div');
@@ -238,7 +244,7 @@ export function openInspectModal(frame, { card: initialCard, set: initialSet, st
     const top = document.createElement('div');
     top.className = 'inspect-top';
     top.innerHTML = `
-      <span class="inspect-tag tabular">${numTag}</span>
+      <span class="inspect-tag code-id">${numTag}</span>
       <button type="button" class="icon-btn ritual-close" aria-label="Fermer">${ICONS.close}</button>
     `;
     top.querySelector('button').addEventListener('click', close);
@@ -515,7 +521,7 @@ export function openExchangeSheet(frame, { set, store, onExchanged }) {
       info.innerHTML = `
         <div class="exchange-name">${card.name}</div>
         <div class="exchange-meta tabular">
-          <span>${codeLabel}</span>
+          <span class="code-id">${codeLabel}</span>
           <span>· ${typeMeta.label}</span>
           ${renderRarityIcon(card.rarity)}
           <span>${cost} pts</span>
@@ -525,7 +531,8 @@ export function openExchangeSheet(frame, { set, store, onExchanged }) {
       const buyBtn = document.createElement('button');
       buyBtn.type = 'button';
       buyBtn.className = 'btn btn-primary exchange-buy';
-      buyBtn.textContent = 'Obtenir';
+      const missingPts = Math.max(0, cost - points);
+      buyBtn.textContent = canAfford ? 'Obtenir' : `Manque ${missingPts} pts`;
       buyBtn.disabled = !canAfford;
       buyBtn.addEventListener('click', () => {
         openConfirmDialog(frame, {

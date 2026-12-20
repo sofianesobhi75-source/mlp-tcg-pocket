@@ -1,26 +1,48 @@
-/* Tokens de design — MLP TCG Pocket (esthétique nacrée Pokémon TCG Pocket) */
+/* Tokens de design — MLP TCG Pocket
+   Règle 4 : toutes les nuances neutres et de surface partagent la teinte unique 252°.
+   Règle 16 : ombres teintées par couleur (zéro rgba(0, 0, 0, ...)). */
 :root {
-  --cloud: #f2f4ff;
-  --cloud-deep: #e3e0f8;
-  --white: #ffffff;
-  --surface-pearl: linear-gradient(180deg, #ffffff 0%, #f6f4ff 100%);
-  --twilight: #261b52;
-  --twilight-soft: #5b5282;
-  --twilight-line: rgba(38, 27, 82, 0.11);
+  --hue-base: 252;
+
+  /* Surfaces et neutres (même teinte 252°) */
+  --surface-0: hsl(var(--hue-base) 56% 95%);
+  --surface-1: hsl(var(--hue-base) 65% 98%);
+  --cloud: var(--surface-0);
+  --cloud-deep: hsl(var(--hue-base) 46% 90%);
+  --white: hsl(var(--hue-base) 100% 100%);
+  --surface-pearl: linear-gradient(
+    180deg,
+    hsl(var(--hue-base) 100% 100%) 0%,
+    hsl(var(--hue-base) 75% 99%) 40%,
+    hsl(var(--hue-base) 62% 97%) 100%
+  );
+  --slot: hsl(var(--hue-base) 38% 87%);
+  --slot-stripe: hsl(var(--hue-base) 35% 83%);
+  --twilight: hsl(var(--hue-base) 50% 21%);
+  --twilight-soft: hsl(var(--hue-base) 24% 42%);
+  --twilight-muted: hsl(var(--hue-base) 22% 58%);
+  --twilight-line: hsla(var(--hue-base), 50%, 21%, 0.11);
+  --night: hsl(var(--hue-base) 56% 11%);
+  --night-soft: hsl(var(--hue-base) 52% 19%);
+
+  /* Accents */
   --pinkie: #e84b93;
   --pinkie-deep: #c93377;
   --sky: #34aee0;
   --crown: #eab528;
   --crown-soft: #fff4cf;
   --mint: #5dd3ac;
-  --mint-deep: #187a5b;
-  --slot: #dad5ef;
-  --night: #120c29;
-  --night-soft: #23184a;
+  --mint-deep: #167355;
 
   /* Typographie */
   --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Alignement unifié (Règle 1 : Fewer alignment lines) */
+  --pad-screen: 14px;
+  --pad-card: 14px;
+  --gap-section: 12px;
 
   /* Rayons hiérarchisés */
   --radius-card: 10px;
@@ -29,32 +51,46 @@
   --radius-sheet: 26px;
   --radius-device: 44px;
 
-  /* Ombres douces néomorphiques façon TCG Pocket */
-  --shadow-card: 0 4px 12px rgba(38, 27, 82, 0.14);
+  /* Ombres teintées par couleur (Règle 16) */
+  --shadow-twilight: 0 10px 24px hsla(var(--hue-base), 52%, 22%, 0.14);
+  --shadow-card: 0 5px 14px hsla(var(--hue-base), 52%, 20%, 0.16);
   --shadow-pearl:
-    0 10px 24px rgba(38, 27, 82, 0.08),
-    0 2px 0 rgba(208, 200, 240, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.95) inset;
-  --shadow-lift: 0 14px 32px rgba(38, 27, 82, 0.2);
-  --shadow-nav: 0 -6px 26px rgba(38, 27, 82, 0.12);
-  --shadow-cta:
-    0 10px 24px rgba(232, 75, 147, 0.4),
+    0 10px 24px hsla(var(--hue-base), 46%, 24%, 0.09),
+    0 2px 0 hsla(var(--hue-base), 42%, 82%, 0.9),
+    0 1px 0 hsla(var(--hue-base), 100%, 100%, 0.95) inset;
+  --shadow-lift: 0 14px 32px hsla(var(--hue-base), 54%, 18%, 0.22);
+  --shadow-nav:
+    0 12px 28px hsla(var(--hue-base), 52%, 20%, 0.16),
+    0 2px 0 hsla(var(--hue-base), 42%, 82%, 0.72);
+  --shadow-pinkie:
+    0 10px 22px rgba(232, 75, 147, 0.38),
     0 3px 0 #b8296c,
     0 1px 0 rgba(255, 255, 255, 0.48) inset;
+  --shadow-cta: var(--shadow-pinkie);
+  --shadow-sky: 0 4px 12px rgba(52, 174, 224, 0.28);
+  --shadow-crown: 0 4px 12px rgba(234, 181, 40, 0.34);
+  --shadow-mint: 0 6px 16px rgba(93, 211, 172, 0.44);
+
+  /* Ombres par rareté */
+  --shadow-r: 0 4px 12px rgba(102, 112, 168, 0.24);
+  --shadow-sr: 0 5px 14px rgba(47, 169, 220, 0.28);
+  --shadow-ssr: 0 6px 16px rgba(172, 81, 214, 0.32);
+  --shadow-ur: 0 6px 18px rgba(232, 75, 147, 0.36);
+  --shadow-lr: 0 7px 22px rgba(227, 167, 21, 0.48);
 
   /* Couleurs par rareté */
   --rarity-r: #6670a8;
   --rarity-sr: #2fa9dc;
   --rarity-ssr: #ac51d6;
   --rarity-ur: #e84b93;
-  --rarity-lr: #e3a715;
+  --rarity-lr: #d99b08;
 
   /* Couleurs des 6 types de cartes */
   --type-character: #7c4dff;
   --type-main: #e84b93;
   --type-event: #29a3dc;
-  --type-item: #e59424;
-  --type-scene: #2bae82;
+  --type-item: #d88316;
+  --type-scene: #229c73;
   --type-story: #b04ae0;
 
   /* Espacements */

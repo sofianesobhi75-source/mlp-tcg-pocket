@@ -1,5 +1,6 @@
 /* Cartes, montage paysage Story, faces procédurales et effets holo CSS 3D */
 .card-face {
+  isolation: isolate;
   --mx: 50%;
   --my: 50%;
   --rx: 0deg;
@@ -23,22 +24,26 @@
   will-change: transform;
 }
 
-/* Bordures par rareté */
+/* Bordures & ombres teintées par rareté (Règle 16) */
 .card-face[data-rarity='R'] {
   border: 2.5px solid #cbd2e6;
+  box-shadow: var(--shadow-r);
 }
 .card-face[data-rarity='SR'] {
   border: 2.5px solid #79c7eb;
+  box-shadow: var(--shadow-sr);
 }
 .card-face[data-rarity='SSR'] {
   border: 3px solid #c986ea;
+  box-shadow: var(--shadow-ssr);
 }
 .card-face[data-rarity='UR'] {
   border: 3px solid #f47cb4;
+  box-shadow: var(--shadow-ur);
 }
 .card-face[data-rarity='LR'] {
   border: 3px solid var(--crown);
-  box-shadow: 0 6px 20px rgba(234, 181, 40, 0.44);
+  box-shadow: var(--shadow-lr);
 }
 
 .card-img {
