@@ -1,18 +1,19 @@
 /**
  * Étape 5 du rituel — Récapitulatif & Points Booster.
- * Affiche les 5 cartes obtenues, le compteur animé +5 Points Booster,
- * et lance l'animation FLIP vers l'icône de l'onglet « Mes cartes ».
+ * - Distribution en éventail animée des 5 cartes avec léger carillon ascendant
+ * - Reflets holographiques interactifs sur chacune des 5 cartes
+ * - Pluie festive douce si le booster contient une UR, LR ou Arc-en-Ciel
+ * - Animation FLIP vers l'icône de l'onglet « Mes cartes ».
  */
 import { createCardElement } from '../ui/card.js';
+import { attachHolo } from '../ui/holo.js';
+import { playSummaryCard } from './sfx.js';
 
 const REDUCED_MOTION = () =>
   typeof window !== 'undefined' &&
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/**
- * Anime les 5 cartes vers l'onglet Mes cartes puis appelle onComplete.
- */
 function flyCardsToBinder(cardNodes, targetEl, onComplete) {
   if (!targetEl || REDUCED_MOTION() || cardNodes.length === 0) {
     onComplete();
@@ -68,13 +69,40 @@ export function mountSummary(
   panel.className = 'summary-panel';
   panel.dataset.testid = 'summary';
 
+  const hasBigHit =
+    Boolean(pack.isRainbow) || pack.cards.some((c) => c.rarity === 'UR' || c.rarity === 'LR');
+
+  // Pluie festive légère pour les gros tirages (transform/opacity uniquement)
+  if (hasBigHit) {
+    const confettiWrap = document.createElement('div');
+    confettiWrap.className = 'summary-confetti';
+    confettiWrap.setAttribute('aria-hidden', 'true');
+    const palette = ['#ffe285', '#ff7ec4', '#5dd3ac', '#5fd4ff', '#c99eff'];
+    for (let i = 0; i < 16; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.setProperty('--cx', `${(i * 6.4 + 2).toFixed(1)}%`);
+      piece.style.setProperty('--cd', `${((i % 5) * 0.28).toFixed(2)}s`);
+      piece.style.setProperty('--cr', `${(i % 2 === 0 ? 1 : -1) * (160 + i * 18)}deg`);
+      piece.style.setProperty('--cc', palette[i % palette.length]);
+      confettiWrap.appendChild(piece);
+    }
+    panel.appendChild(confettiWrap);
+  }
+
   const grid = document.createElement('div');
   grid.className = 'summary-grid';
 
   const cardNodes = [];
-  for (const card of pack.cards) {
+  const holoCleanups = [];
+  const chimeTimers = [];
+
+  pack.cards.forEach((card, idx) => {
     const item = document.createElement('div');
-    item.className = 'summary-card';
+    item.className = 'summary-card summary-card--dealt';
+    item.style.setProperty('--deal-delay', `${idx * 75}ms`);
+    item.style.setProperty('--deal-rot', `${(idx - 2) * 3.5}deg`);
+
     const face = createCardElement(card, { size: 'md', setTotal: set.cards.length });
     item.appendChild(face);
     if (card.isNew) {
@@ -85,7 +113,11 @@ export function mountSummary(
     }
     grid.appendChild(item);
     cardNodes.push(item);
-  }
+    holoCleanups.push(attachHolo(face, { maxTilt: 11 }));
+
+    const t = window.setTimeout(() => playSummaryCard(idx), idx * 75);
+    chimeTimers.push(t);
+  });
 
   const rewards = document.createElement('div');
   rewards.className = 'summary-rewards';
@@ -139,6 +171,7 @@ export function mountSummary(
     if (exiting) return;
     exiting = true;
     doneBtn.disabled = true;
+    holoCleanups.forEach((fn) => fn());
     flyCardsToBinder(cardNodes, binderTabEl, () => {
       onGoBinder(pack.cards.filter((c) => c.isNew).map((c) => c.id));
     });
@@ -146,5 +179,7 @@ export function mountSummary(
 
   return () => {
     window.clearInterval(ptsTimer);
+    chimeTimers.forEach((t) => window.clearTimeout(t));
+    holoCleanups.forEach((fn) => fn());
   };
 }

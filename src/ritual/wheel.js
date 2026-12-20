@@ -7,6 +7,7 @@
 import { CONFIG } from '../config.js';
 import { createBoosterElement } from '../ui/booster.js';
 import { ICONS } from '../ui/icons.js';
+import { playFlip, playWheelTick } from './sfx.js';
 
 const COUNT = CONFIG.WHEEL_COUNT;
 const STEP_DEG = 360 / COUNT;
@@ -96,11 +97,15 @@ export function mountWheel(container, { set, onSelect }) {
 
   function applyVisuals() {
     ring.style.transform = `translateZ(-${RADIUS}px) rotateY(${angle}deg)`;
+    const sheen = (((angle % 360) + 360) % 360) / 360;
     boosterNodes.forEach((node, idx) => {
       const front = idx === currentIndex;
       node.classList.toggle('is-front', front);
       node.classList.toggle('is-flipped', front && isFlipped);
       node.setAttribute('aria-current', front ? 'true' : 'false');
+      if (front) {
+        node.style.setProperty('--pack-sheen', `${(20 + sheen * 60).toFixed(1)}%`);
+      }
     });
     if (currentIndex === dogEaredIndex) {
       dogearNote.textContent = 'Ce booster a un coin supérieur droit corné.';
@@ -114,6 +119,7 @@ export function mountWheel(container, { set, onSelect }) {
     const nextIndex = normalizeIndex(snapped);
     if (nextIndex !== currentIndex) {
       isFlipped = false;
+      playWheelTick();
     }
     angle = snapped;
     currentIndex = nextIndex;
@@ -159,6 +165,7 @@ export function mountWheel(container, { set, onSelect }) {
     if (provisional !== currentIndex) {
       isFlipped = false;
       currentIndex = provisional;
+      playWheelTick();
     }
     applyVisuals();
   }
@@ -207,6 +214,7 @@ export function mountWheel(container, { set, onSelect }) {
 
   flipBtn.addEventListener('click', () => {
     isFlipped = !isFlipped;
+    playFlip();
     applyVisuals();
   });
 

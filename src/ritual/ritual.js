@@ -6,6 +6,7 @@
 import { drawPack } from '../engine/draw.js';
 import { ICONS } from '../ui/icons.js';
 import { showToast } from '../ui/toast.js';
+import { isSoundEnabled, toggleSound } from './sfx.js';
 import { mountWheel } from './wheel.js';
 import { mountTear } from './tear.js';
 import { mountEdge } from './edge.js';
@@ -36,13 +37,33 @@ export function openRitual(frame, { set, store, binderTabEl, onClose, onGoBinder
   const stepLabel = document.createElement('div');
   stepLabel.className = 'ritual-step-label';
 
+  const headerControls = document.createElement('div');
+  headerControls.className = 'ritual-header-controls';
+
+  const muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.className = 'icon-btn ritual-close';
+  muteBtn.dataset.testid = 'mute-toggle';
+  const syncMuteBtn = () => {
+    const enabled = isSoundEnabled();
+    muteBtn.innerHTML = enabled ? ICONS.volumeOn : ICONS.volumeOff;
+    muteBtn.setAttribute('aria-pressed', enabled ? 'false' : 'true');
+    muteBtn.setAttribute('aria-label', enabled ? 'Couper le son' : 'Activer le son');
+  };
+  syncMuteBtn();
+  muteBtn.addEventListener('click', () => {
+    toggleSound();
+    syncMuteBtn();
+  });
+
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'icon-btn ritual-close';
   closeBtn.setAttribute('aria-label', 'Fermer');
   closeBtn.innerHTML = ICONS.close;
 
-  header.append(stepLabel, closeBtn);
+  headerControls.append(muteBtn, closeBtn);
+  header.append(stepLabel, headerControls);
 
   const body = document.createElement('div');
   body.className = 'ritual-body';
