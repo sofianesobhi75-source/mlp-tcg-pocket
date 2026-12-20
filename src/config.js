@@ -37,6 +37,7 @@ const EXCHANGE_COST = Object.freeze({
 });
 
 const RARITY_ALIASES = Object.freeze({
+  // R — cartes de base Kayou & alias standards
   r: 'R',
   rare: 'R',
   c: 'R',
@@ -44,32 +45,66 @@ const RARITY_ALIASES = Object.freeze({
   commune: 'R',
   u: 'R',
   uncommon: 'R',
+  er: 'R',
+  pr: 'R',
+  // SR
   sr: 'SR',
+  spr: 'SR',
   'super rare': 'SR',
   'super-rare': 'SR',
   superrare: 'SR',
+  // SSR
   ssr: 'SSR',
+  gr: 'SSR',
+  cr: 'SSR',
+  '※er': 'SSR',
+  '※pr': 'SSR',
   'super super rare': 'SSR',
   'super-super-rare': 'SSR',
   supersuperrare: 'SSR',
+  // UR
   ur: 'UR',
+  rr: 'UR',
+  '※gr': 'UR',
+  '※spr': 'UR',
+  '※sr': 'UR',
   'ultra rare': 'UR',
   'ultra-rare': 'UR',
   ultrarare: 'UR',
   hr: 'UR',
   sp: 'UR',
+  // LR — secrètes / couronnes
   lr: 'LR',
+  '※cr': 'LR',
+  '※rr': 'LR',
   legendary: 'LR',
   'legendary rare': 'LR',
   'legendary-rare': 'LR',
   couronne: 'LR',
   crown: 'LR',
-  cr: 'LR',
   lsr: 'LR',
   sgr: 'LR',
   sc: 'LR',
   zr: 'LR',
   xr: 'LR',
+});
+
+const KNOWN_SETS = Object.freeze({
+  bp01: Object.freeze({
+    name: 'BP01 · Fantasy Wonderland',
+    hue: 272,
+    packFile: 'BP01-a2.webp',
+    order: 1,
+  }),
+  bp02: Object.freeze({ name: 'BP02 · Série 2', hue: 332, order: 2 }),
+  sd01: Object.freeze({ name: 'SD01 · Collection Starter', hue: 202, order: 3 }),
+  pr: Object.freeze({ name: 'PR · Cartes Promo', hue: 44, order: 4 }),
+  sd01a: Object.freeze({ name: 'SD01A · Twilight Sparkle', hue: 268, order: 5 }),
+  sd01b: Object.freeze({ name: 'SD01B · Fluttershy', hue: 52, order: 6 }),
+  sd01c: Object.freeze({ name: 'SD01C · Pinkie Pie', hue: 336, order: 7 }),
+  sd01d: Object.freeze({ name: 'SD01D · Applejack', hue: 28, order: 8 }),
+  sd01e: Object.freeze({ name: 'SD01E · Rainbow Dash', hue: 198, order: 9 }),
+  sd01f: Object.freeze({ name: 'SD01F · Rarity', hue: 232, order: 10 }),
 });
 
 export const CONFIG = Object.freeze({
@@ -91,6 +126,7 @@ export const CONFIG = Object.freeze({
   MAX_FAVORITES: 3,
   WHEEL_COUNT: 10,
   RARITY_ALIASES,
+  KNOWN_SETS,
   STORAGE_KEY: 'mlp-tcg-pocket:v1',
   STATE_VERSION: 1,
 });

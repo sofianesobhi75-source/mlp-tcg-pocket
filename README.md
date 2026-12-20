@@ -31,14 +31,15 @@ npm run preview    # Prévisualise le build de production
 npm run simulate   # Vérifie statistiquement le moteur de tirage sur 200 000 boosters
 ```
 
-## Déposer tes données (`MLP-DB.json` et `cards/`)
+## Base de données incluse (`MLP-DB.json`, `cards/` et `packs/`)
 
-1. Place ton fichier JSON dans :
-   `public/data/MLP-DB.json`
-2. Place tes images de cartes dans :
-   `public/cards/` (par exemple `public/cards/s1/001.jpg`).
+Le dépôt inclut déjà la base **Kayou MLP TCG** :
 
-En l’absence de `MLP-DB.json`, l’application active automatiquement un **mode démonstration** cohérent de 30 cartes réparties sur les 5 raretés (`R`: 12, `SR`: 8, `SSR`: 5, `UR`: 3, `LR`: 2) avec des visuels procéduraux.
+- `public/data/MLP-DB.json` : **609 cartes** uniques réparties sur 10 extensions (`BP01` 173, `BP02` 191, `SD01` 68, `PR` 39, `SD01A`–`SD01F` 23 chacune).
+- `public/cards/` : 609 visuels `<id>.webp` (incluant les variantes alternatives préfixées par `※`, encodées en URL) ainsi que le dos officiel `back_main.webp` (`back_scene.webp` également présent).
+- `public/packs/` : visuel officiel du booster `BP01-a2.webp` (découpé directement dans le rituel *swipe-to-tear*).
+
+En l’absence de `MLP-DB.json`, l’application bascule automatiquement sur un **mode démonstration** cohérent de 30 cartes réparties sur les 5 raretés (`R`: 12, `SR`: 8, `SSR`: 5, `UR`: 3, `LR`: 2) avec des visuels procéduraux. Toutes les statistiques de combat (`cost`, `power`, `ability`, `ability_th`) sont strictement ignorées au chargement.
 
 ### Schémas JSON acceptés
 
@@ -63,11 +64,11 @@ Le chargeur (`src/data/loader.js`) accepte quatre formats courants :
      ]
    }
    ```
-2. **Tableau plat de cartes** (`[ { ... }, ... ]`) regroupées par le champ `set` / `series` / `serie` / `extension` / `setName`.
+2. **Tableau plat de cartes** (`[ { ... }, ... ]`) regroupées par le champ `set` / `deck` / `series` / `serie` / `extension` / `setName`.
 3. **Objet `{ "cards": [ ... ] }`** regroupé de la même manière.
 4. **Dictionnaire indexé par nom d’extension** (`{ "Série 1": [ ... ], "Série 2": [ ... ] }`).
 
-Les chemins d’images relatifs sont résolus depuis `cards/`. Les URL absolues (`https://…`) sont conservées telles quelles. Si une image échoue au chargement, une face procédurale de repli est affichée.
+Les chemins d’images relatifs sont résolus depuis `cards/` (avec encodage URL par segment pour supporter les caractères Unicode comme `※`). Si aucun champ d’image explicite n’est présent mais que `id` est renseigné, l’application résout automatiquement `cards/<id>.webp`. Les URL absolues (`https://…`) sont conservées telles quelles. Si une image échoue au chargement, une face procédurale de repli est affichée.
 
 ### Alias de champs & raretés
 
@@ -76,17 +77,17 @@ Les chemins d’images relatifs sont résolus depuis `cards/`. Les URL absolues 
 | Numéro | `number`, `no`, `num`, `index` |
 | Nom | `name`, `nom`, `title` |
 | Rareté | `rarity`, `rarete`, `rareté`, `rank` |
-| Image | `image`, `img`, `file`, `filename`, `picture` |
+| Image | `image`, `img`, `file`, `filename`, `picture` (ou auto-résolution `<id>.webp`) |
 | Personnage | `character`, `pony`, `personnage` |
-| Extension (format plat) | `set`, `series`, `serie`, `extension`, `setName` |
+| Extension (format plat) | `set`, `deck`, `series`, `serie`, `extension`, `setName` |
 
-| Rareté interne | Alias reconnus (insensibles à la casse) |
+| Rareté interne | Alias reconnus (insensibles à la casse, dont les 15 codes Kayou) |
 | --- | --- |
-| `R` | `R`, `rare`, `C`, `common`, `commune`, `U`, `uncommon` |
-| `SR` | `SR`, `super rare`, `super-rare`, `superrare` |
-| `SSR` | `SSR`, `super super rare`, `super-super-rare`, `supersuperrare` |
-| `UR` | `UR`, `ultra rare`, `ultra-rare`, `ultrarare`, `HR`, `SP` |
-| `LR` | `LR`, `legendary`, `legendary rare`, `couronne`, `crown`, `CR`, `LSR`, `SGR`, `SC`, `ZR`, `XR` |
+| `R` | `R`, `rare`, `C`, `common`, `commune`, `U`, `uncommon`, `ER`, `PR` |
+| `SR` | `SR`, `SPR`, `super rare`, `super-rare`, `superrare` |
+| `SSR` | `SSR`, `GR`, `CR`, `※ER`, `※PR`, `super super rare`, `super-super-rare`, `supersuperrare` |
+| `UR` | `UR`, `RR`, `※GR`, `※SPR`, `※SR`, `ultra rare`, `ultra-rare`, `ultrarare`, `HR`, `SP` |
+| `LR` | `LR`, `※CR`, `※RR`, `legendary`, `legendary rare`, `couronne`, `crown`, `LSR`, `SGR`, `SC`, `ZR`, `XR` |
 
 Une rareté non reconnue est normalisée en `SR` avec un avertissement unique dans la console.
 

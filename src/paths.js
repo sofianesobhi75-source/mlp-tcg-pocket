@@ -8,3 +8,5 @@ const normalizedBase = base.endsWith('/') ? base : `${base}/`;
 
 export const DB_URL = `${normalizedBase}data/MLP-DB.json`;
 export const CARDS_BASE = `${normalizedBase}cards/`;
+export const PACKS_BASE = `${normalizedBase}packs/`;
+export const CARD_BACK_URL = `${CARDS_BASE}back_main.webp`;

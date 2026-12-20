@@ -3,6 +3,7 @@
  * et d'un dos de carte. Ajoute les couches holographiques .holo-shine/.holo-glare.
  */
 import { renderRarityIcon, ICONS } from './icons.js';
+import { CARD_BACK_URL } from '../paths.js';
 
 /**
  * Génère un monogramme court (1 à 2 lettres) pour la face procédurale.
@@ -74,6 +75,7 @@ export function createCardElement(card, { size = 'md', setTotal = 0 } = {}) {
     img.src = card.image;
     img.alt = card.name;
     img.loading = size === 'lg' ? 'eager' : 'lazy';
+    img.decoding = 'async';
     img.width = 244;
     img.height = 342;
     img.addEventListener(
@@ -102,12 +104,28 @@ export function createCardElement(card, { size = 'md', setTotal = 0 } = {}) {
 
 /**
  * Construit un dos de carte stylisé (pile de biais et animations).
+ * Utilise cards/back_main.webp s'il est présent, sinon repli vectoriel.
  * @returns {HTMLDivElement}
  */
 export function createCardBackElement() {
   const back = document.createElement('div');
   back.className = 'card-back';
   back.setAttribute('aria-hidden', 'true');
-  back.innerHTML = `<div class="card-back-ring">${ICONS.sparkle}</div>`;
+
+  const img = document.createElement('img');
+  img.className = 'card-back-img';
+  img.src = CARD_BACK_URL;
+  img.alt = '';
+  img.width = 244;
+  img.height = 342;
+  img.decoding = 'async';
+  img.addEventListener(
+    'error',
+    () => {
+      back.innerHTML = `<div class="card-back-ring">${ICONS.sparkle}</div>`;
+    },
+    { once: true },
+  );
+  back.appendChild(img);
   return back;
 }

@@ -8,7 +8,7 @@
  * Bascule silencieusement (console.info) sur le jeu de démo si le fichier manque.
  */
 import { CONFIG } from '../config.js';
-import { DB_URL, CARDS_BASE } from '../paths.js';
+import { DB_URL, CARDS_BASE, PACKS_BASE } from '../paths.js';
 import { demoSets } from './demo.js';
 
 const warnedRarities = new Set();
@@ -63,23 +63,54 @@ export function normalizeRarity(raw) {
 }
 
 /**
+ * Encode chaque segment d'un chemin relatif (indispensable pour les noms Unicode comme ※).
+ * @param {string} path
+ * @returns {string}
+ */
+function encodePathSegments(path) {
+  return path
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(segment));
+      } catch {
+        return encodeURIComponent(segment);
+      }
+    })
+    .join('/');
+}
+
+/**
  * Construit l'URL finale d'une image de carte.
- * @param {unknown} raw
+ * Si aucun champ image n'est fourni, résout automatiquement `<id>.webp` (format MLP-DB Kayou).
+ * @param {unknown} rawImage
+ * @param {unknown} [rawId]
  * @returns {string | null}
  */
-function resolveImageUrl(raw) {
-  if (!raw || typeof raw !== 'string') return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
-    return trimmed;
+function resolveImageUrl(rawImage, rawId) {
+  if (rawImage && typeof rawImage === 'string') {
+    const trimmed = rawImage.trim();
+    if (trimmed) {
+      if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
+        return trimmed;
+      }
+      const cleaned = trimmed.replace(/^\.?\//, '').replace(/^cards\//i, '');
+      return `${CARDS_BASE}${encodePathSegments(cleaned)}`;
+    }
   }
-  const cleaned = trimmed.replace(/^\.?\//, '').replace(/^cards\//i, '');
-  return `${CARDS_BASE}${cleaned}`;
+  if (rawId && typeof rawId === 'string') {
+    const trimmedId = rawId.trim();
+    if (trimmedId) {
+      return `${CARDS_BASE}${encodeURIComponent(trimmedId)}.webp`;
+    }
+  }
+  return null;
 }
 
 /**
  * Normalise un enregistrement de carte individuel.
+ * Ignore strictement les statistiques de combat (cost, power, ability…).
  * @param {object} raw
  * @param {string} setId
  * @param {number} fallbackNumber
@@ -90,18 +121,29 @@ function normalizeCard(raw, setId, fallbackNumber) {
   const parsedNumber = Number.parseInt(rawNumber, 10);
   const number = Number.isFinite(parsedNumber) && parsedNumber > 0 ? parsedNumber : fallbackNumber;
 
+  const rawId = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : null;
   const name = String(raw.name ?? raw.nom ?? raw.title ?? `Carte #${number}`).trim();
   const character = String(raw.character ?? raw.pony ?? raw.personnage ?? name).trim();
-  const rarity = normalizeRarity(raw.rarity ?? raw.rarete ?? raw['rareté'] ?? raw.rank);
-  const image = resolveImageUrl(raw.image ?? raw.img ?? raw.file ?? raw.filename ?? raw.picture);
+  const rawRarity = raw.rarity ?? raw.rarete ?? raw['rareté'] ?? raw.rank;
+  const sourceRarity =
+    rawRarity !== undefined && rawRarity !== null && String(rawRarity).trim()
+      ? String(rawRarity).trim().toUpperCase()
+      : null;
+  const rarity = normalizeRarity(rawRarity);
+  const image = resolveImageUrl(
+    raw.image ?? raw.img ?? raw.file ?? raw.filename ?? raw.picture,
+    rawId,
+  );
   const id = `${setId}:${number}`;
 
   return {
     id,
+    code: rawId,
     setId,
     number,
     name,
     rarity,
+    sourceRarity,
     image,
     character,
     hue: Number.isFinite(raw.hue) ? raw.hue : hashHue(character),
@@ -111,7 +153,7 @@ function normalizeCard(raw, setId, fallbackNumber) {
 /**
  * Regroupe et trie une liste plate de cartes par extension.
  * @param {Array<object>} cards
- * @returns {Array<{ id: string, name: string, hue: number, cards: Array }>}
+ * @returns {Array<{ id: string, name: string, hue: number, packImage: string|null, cards: Array }>}
  */
 function groupFlatCards(cards) {
   const buckets = new Map();
@@ -119,7 +161,7 @@ function groupFlatCards(cards) {
   for (const raw of cards) {
     if (!raw || typeof raw !== 'object') continue;
     const setName = String(
-      raw.set ?? raw.series ?? raw.serie ?? raw.extension ?? raw.setName ?? 'Collection',
+      raw.set ?? raw.deck ?? raw.series ?? raw.serie ?? raw.extension ?? raw.setName ?? 'Collection',
     ).trim();
     const setId = slugify(setName);
     if (!buckets.has(setId)) {
@@ -130,7 +172,13 @@ function groupFlatCards(cards) {
 
   return Array.from(buckets.values())
     .map((bucket) => finalizeSet(bucket.id, bucket.name, bucket.rawCards))
-    .filter((set) => set.cards.length > 0);
+    .filter((set) => set.cards.length > 0)
+    .sort((a, b) => {
+      const orderA = CONFIG.KNOWN_SETS[a.id]?.order ?? 999;
+      const orderB = CONFIG.KNOWN_SETS[b.id]?.order ?? 999;
+      if (orderA !== orderB) return orderA - orderB;
+      return a.name.localeCompare(b.name, 'fr');
+    });
 }
 
 /**
@@ -159,10 +207,12 @@ function finalizeSet(id, name, rawCards) {
   });
 
   cards.sort((a, b) => a.number - b.number);
+  const known = CONFIG.KNOWN_SETS[id];
   return {
     id,
-    name,
-    hue: hashHue(name),
+    name: known?.name || name,
+    hue: known?.hue ?? hashHue(name),
+    packImage: known?.packFile ? `${PACKS_BASE}${encodeURIComponent(known.packFile)}` : null,
     cards,
   };
 }

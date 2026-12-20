@@ -88,6 +88,7 @@ export function createStore(sets) {
       if (!setIndex.has(merged.selectedSet)) {
         merged.selectedSet = defaultSetId;
       }
+      merged.favorites = merged.favorites.filter((id) => cardIndex.has(id));
       return merged;
     } catch {
       return createDefaultState(defaultSetId);

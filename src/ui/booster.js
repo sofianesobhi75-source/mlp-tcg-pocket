@@ -55,5 +55,25 @@ export function createBoosterElement(set, { side = 'front' } = {}) {
     </div>
     <div class="booster-crimp booster-crimp--bottom"></div>
   `;
+
+  if (set?.packImage) {
+    el.classList.add('booster-pack--art');
+    const img = document.createElement('img');
+    img.className = 'booster-art-img';
+    img.src = set.packImage;
+    img.alt = '';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.addEventListener(
+      'error',
+      () => {
+        el.classList.remove('booster-pack--art');
+        img.remove();
+      },
+      { once: true },
+    );
+    el.prepend(img);
+  }
+
   return el;
 }

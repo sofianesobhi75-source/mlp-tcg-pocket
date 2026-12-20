@@ -222,8 +222,12 @@ export function renderBinder(container, { frame, store, freshCardIds = new Set()
         cell.dataset.owned = 'false';
         cell.dataset.number = String(card.number);
         cell.setAttribute('aria-label', `Carte manquante numéro ${card.number}, rareté ${card.rarity}`);
+        const codeMarkup = card.code
+          ? `<span class="missing-code">${card.code}</span>`
+          : '';
         cell.innerHTML = `
           <span class="missing-number tabular">#${String(card.number).padStart(3, '0')}</span>
+          ${codeMarkup}
           <span class="missing-rarity">${renderRarityIcon(card.rarity)}</span>
         `;
         fragment.appendChild(cell);

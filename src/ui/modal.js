@@ -78,8 +78,11 @@ export function openInspectModal(frame, { card, set, store }) {
 
   const top = document.createElement('div');
   top.className = 'inspect-top';
+  const numTag = card.code
+    ? `#${String(card.number).padStart(3, '0')} · ${card.code} · ×${qty}`
+    : `#${String(card.number).padStart(3, '0')} · ×${qty}`;
   top.innerHTML = `
-    <span class="source-tag tabular">#${String(card.number).padStart(3, '0')} · ×${qty}</span>
+    <span class="source-tag tabular">${numTag}</span>
     <button type="button" class="icon-btn ritual-close" aria-label="Fermer">${ICONS.close}</button>
   `;
 
@@ -88,13 +91,18 @@ export function openInspectModal(frame, { card, set, store }) {
   const cardEl = createCardElement(card, { size: 'lg', setTotal: set?.cards?.length || 0 });
   stage.appendChild(cardEl);
 
+  const rarityText =
+    card.sourceRarity && card.sourceRarity !== card.rarity
+      ? `${CONFIG.RARITY_LABELS[card.rarity] || card.rarity} · ${card.sourceRarity}`
+      : CONFIG.RARITY_LABELS[card.rarity] || card.rarity;
+
   const meta = document.createElement('div');
   meta.className = 'inspect-meta';
   meta.innerHTML = `
     <h2>${card.name}</h2>
     <div class="inspect-sub">
       ${renderRarityIcon(card.rarity)}
-      <span>${CONFIG.RARITY_LABELS[card.rarity] || card.rarity}</span>
+      <span>${rarityText}</span>
     </div>
   `;
 
@@ -248,10 +256,11 @@ export function openExchangeSheet(frame, { set, store, onExchanged }) {
 
       const info = document.createElement('div');
       info.className = 'exchange-info';
+      const codeLabel = card.code ? card.code : `#${String(card.number).padStart(3, '0')}`;
       info.innerHTML = `
         <div class="exchange-name">${card.name}</div>
         <div class="exchange-meta tabular">
-          <span>#${String(card.number).padStart(3, '0')}</span>
+          <span>${codeLabel}</span>
           ${renderRarityIcon(card.rarity)}
           <span>${cost} pts</span>
         </div>
