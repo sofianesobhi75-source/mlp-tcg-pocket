@@ -27,6 +27,11 @@
   padding: calc(16px + env(safe-area-inset-top, 0px)) 16px
     calc(20px + var(--nav-height) + env(safe-area-inset-bottom, 0px));
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.screen-area::-webkit-scrollbar {
+  display: none;
 }
 
 /* Présentation bureau : fond nuages/étoiles subtil + cadre 430×932 */
