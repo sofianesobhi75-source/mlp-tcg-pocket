@@ -1,0 +1,45 @@
+/* Tokens de design — MLP TCG Pocket */
+:root {
+  --cloud: #f3f0ff;
+  --cloud-deep: #e8e2fa;
+  --white: #ffffff;
+  --twilight: #2b1f57;
+  --twilight-soft: #5c5086;
+  --twilight-line: rgba(43, 31, 87, 0.12);
+  --pinkie: #e8559a;
+  --pinkie-deep: #c93b7e;
+  --sky: #4cb8e6;
+  --crown: #e9b52f;
+  --crown-soft: #fff5d6;
+  --mint: #6fd6b5;
+  --mint-deep: #1e8767;
+  --slot: #dcd6ee;
+  --night: #160e2e;
+  --night-soft: #25194b;
+
+  /* Typographie */
+  --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Rayons hiérarchisés */
+  --radius-card: 10px;
+  --radius-pill: 999px;
+  --radius-sheet: 24px;
+  --radius-device: 44px;
+
+  /* Ombres */
+  --shadow-card: 0 4px 12px rgba(43, 31, 87, 0.12);
+  --shadow-lift: 0 12px 28px rgba(43, 31, 87, 0.18);
+  --shadow-nav: 0 -4px 20px rgba(43, 31, 87, 0.08);
+  --shadow-cta: 0 8px 20px rgba(232, 85, 154, 0.36);
+
+  /* Couleurs par rareté */
+  --rarity-r: #6b72a8;
+  --rarity-sr: #4cb8e6;
+  --rarity-ssr: #b056d8;
+  --rarity-ur: #e8559a;
+  --rarity-lr: #e9b52f;
+
+  /* Espacements */
+  --nav-height: 76px;
+}
