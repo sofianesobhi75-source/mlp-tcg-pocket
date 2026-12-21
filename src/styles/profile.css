@@ -16,15 +16,16 @@
   font-size: 17px;
 }
 
-/* Contrôle segmenté du Profil */
+/* Contrôle segmenté néomorphique du Profil */
 .profile-segments {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
   padding: 5px;
   border-radius: var(--radius-pill);
-  background: hsla(var(--hue-base), 46%, 90%, 0.85);
-  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.7);
+  background: var(--cloud-deep);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.72);
+  box-shadow: var(--shadow-neu-inset);
 }
 
 .profile-seg-btn {
@@ -40,9 +41,9 @@
 }
 
 .profile-seg-btn[aria-selected='true'] {
-  background: var(--white);
+  background: var(--surface-pearl);
   color: var(--twilight);
-  box-shadow: 0 3px 10px hsla(var(--hue-base), 46%, 24%, 0.12);
+  box-shadow: var(--shadow-neu-raised);
 }
 
 /* Carte Passe Collectionneur illustrée */
@@ -102,13 +103,14 @@
 }
 
 .stat-tile {
-  background: var(--cloud);
-  border-radius: 14px;
+  background: var(--surface-pearl);
+  border-radius: 16px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border: 1px solid rgba(38, 27, 82, 0.06);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.94);
+  box-shadow: var(--shadow-neu-raised);
 }
 
 .stat-value {
@@ -213,6 +215,7 @@
   height: 9px;
   border-radius: var(--radius-pill);
   background: var(--cloud-deep);
+  box-shadow: var(--shadow-neu-inset);
   overflow: hidden;
 }
 
@@ -250,9 +253,10 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 14px;
-  background: var(--cloud);
-  border: 1px solid rgba(38, 27, 82, 0.06);
+  border-radius: 16px;
+  background: var(--surface-pearl);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.94);
+  box-shadow: var(--shadow-neu-raised);
 }
 
 .set-mini-pack {

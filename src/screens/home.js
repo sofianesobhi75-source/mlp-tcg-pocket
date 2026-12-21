@@ -1,8 +1,8 @@
 /**
- * Écran 1 — Accueil épuré (tient sur un seul écran 430×932 sans scroll) :
- * 1. HUD compact Collectionneur & Vitalité
- * 2. Grande vitrine centrale du booster actif (carrousel 1–10)
- * 3. Bouton d'ouverture principal + 2 raccourcis discrets (Contenu & taux / Tous les boosters)
+ * Écran 1 — Accueil façon HUD Pokémon TCG Pocket aux couleurs My Little Pony :
+ * 1. Barre HUD flottante (avatar circulaire + niveau + barre XP, pilules sabliers / couronne / + libre)
+ * 2. Grande vitrine centrale du booster actif sur socle néomorphique (carrousel 1–10)
+ * 3. Jauge de vitalité horizontale 2 segments + bouton d'ouverture + 2 tuiles raccourcis
  */
 import { CONFIG } from '../config.js';
 import { BRAND_BASE } from '../paths.js';
@@ -13,7 +13,7 @@ import { openBoosterDetailSheet } from '../ui/modal.js';
 import { showToast } from '../ui/toast.js';
 
 /**
- * Monte l'écran Accueil épuré dans container.
+ * Monte l'écran Accueil dans container.
  */
 export function renderHome(
   container,
@@ -25,83 +25,48 @@ export function renderHome(
   const root = document.createElement('section');
   root.className = 'home-screen';
 
-  // --- BLOC 1 : HUD COMPACT COLLECTIONNEUR & VITALITÉ ---
+  // --- BLOC 1 : BARRE HUD FLOTTANTE FAÇON POKÉMON TCG POCKET ---
   const topbar = document.createElement('header');
-  topbar.className = 'home-topbar pearl-panel';
+  topbar.className = 'hud-topbar';
 
-  const brandRow = document.createElement('div');
-  brandRow.className = 'home-brand-row';
+  const player = document.createElement('div');
+  player.className = 'hud-player';
 
-  const brandId = document.createElement('div');
-  brandId.className = 'brand-id';
+  const avatarWrap = document.createElement('div');
+  avatarWrap.className = 'hud-avatar-wrap';
 
   const iconImg = document.createElement('img');
-  iconImg.className = 'brand-icon';
+  iconImg.className = 'hud-avatar';
   iconImg.src = `${BRAND_BASE}logo-app-icon.png`;
   iconImg.alt = '';
-  iconImg.width = 34;
-  iconImg.height = 34;
+  iconImg.width = 44;
+  iconImg.height = 44;
   iconImg.addEventListener('error', () => iconImg.remove(), { once: true });
 
-  const brandText = document.createElement('div');
-  brandText.className = 'brand-text';
+  const levelBadge = document.createElement('span');
+  levelBadge.className = 'hud-level-badge tabular';
+  avatarWrap.append(iconImg, levelBadge);
+
+  const playerMeta = document.createElement('div');
+  playerMeta.className = 'hud-player-meta';
   const titleEl = document.createElement('h1');
-  titleEl.className = 'app-title';
+  titleEl.className = 'hud-title';
   titleEl.textContent = 'MLP TCG Pocket';
-  const levelRow = document.createElement('div');
-  levelRow.className = 'level-row';
-  const levelLabel = document.createElement('span');
-  levelLabel.className = 'level-label tabular';
   const xpTrack = document.createElement('div');
-  xpTrack.className = 'level-xp-track';
+  xpTrack.className = 'hud-xp-track';
+  xpTrack.setAttribute('aria-hidden', 'true');
   const xpFill = document.createElement('span');
-  xpFill.className = 'level-xp-fill';
+  xpFill.className = 'hud-xp-fill';
   xpTrack.appendChild(xpFill);
-  levelRow.append(levelLabel, xpTrack);
-  brandText.append(titleEl, levelRow);
-  brandId.append(iconImg, brandText);
+  playerMeta.append(titleEl, xpTrack);
+  player.append(avatarWrap, playerMeta);
 
-  const totalCapsule = document.createElement('span');
-  totalCapsule.className = 'total-capsule tabular';
-  totalCapsule.setAttribute(
-    'title',
-    source === 'demo' ? 'Mode démonstration local' : 'Base Kayou locale',
-  );
-  brandRow.append(brandId, totalCapsule);
-
-  const vitalityRow = document.createElement('div');
-  vitalityRow.className = 'vitality-row';
-
-  const gauge = document.createElement('div');
-  gauge.className = 'vitality-gauge';
-  gauge.dataset.testid = 'vitality';
-
-  const slotsEl = document.createElement('div');
-  slotsEl.className = 'vitality-slots';
-  const slotNodes = [];
-  for (let i = 0; i < CONFIG.VITALITY_MAX; i++) {
-    const slot = document.createElement('span');
-    slot.className = 'vitality-slot';
-    slot.setAttribute('aria-hidden', 'true');
-    slotNodes.push(slot);
-    slotsEl.appendChild(slot);
-  }
-
-  const meta = document.createElement('div');
-  meta.className = 'vitality-meta';
-  const countEl = document.createElement('span');
-  countEl.className = 'vitality-count tabular';
-  const timerEl = document.createElement('span');
-  timerEl.className = 'vitality-timer tabular';
-  meta.append(countEl, timerEl);
-  gauge.append(slotsEl, meta);
-
-  const tools = document.createElement('div');
-  tools.className = 'vitality-tools';
+  const currencies = document.createElement('div');
+  currencies.className = 'hud-currencies';
 
   const hgBtn = document.createElement('button');
   hgBtn.type = 'button';
-  hgBtn.className = 'hourglass-pill tabular';
+  hgBtn.className = 'hud-pill hud-pill--sky tabular';
   hgBtn.title = `Réduire l'attente de ${CONFIG.HOURGLASS_MINUTES} min`;
   hgBtn.addEventListener('click', () => {
     const ok = store.spendHourglass(Date.now());
@@ -111,11 +76,18 @@ export function renderHome(
     }
   });
 
+  const totalCapsule = document.createElement('span');
+  totalCapsule.className = 'hud-pill hud-pill--gold tabular';
+  totalCapsule.setAttribute(
+    'title',
+    source === 'demo' ? 'Mode démonstration local' : 'Base Kayou locale',
+  );
+
   const rechargeBtn = document.createElement('button');
   rechargeBtn.type = 'button';
-  rechargeBtn.className = 'btn-quiet';
+  rechargeBtn.className = 'hud-plus-btn';
   rechargeBtn.dataset.testid = 'free-recharge';
-  rechargeBtn.textContent = '+ Libre';
+  rechargeBtn.textContent = '+';
   rechargeBtn.title = 'Recharge libre de la vitalité';
   rechargeBtn.setAttribute('aria-label', 'Recharge libre de la vitalité');
   rechargeBtn.addEventListener('click', () => {
@@ -124,9 +96,8 @@ export function renderHome(
     syncDynamic();
   });
 
-  tools.append(hgBtn, rechargeBtn);
-  vitalityRow.append(gauge, tools);
-  topbar.append(brandRow, vitalityRow);
+  currencies.append(hgBtn, totalCapsule, rechargeBtn);
+  topbar.append(player, currencies);
 
   // --- BLOC 2 : GRANDE VITRINE CENTRALE DU BOOSTER ---
   const heroStage = document.createElement('section');
@@ -183,22 +154,17 @@ export function renderHome(
     carousel.appendChild(slide);
   }
 
-  wrap.append(prevBtn, carousel, nextBtn);
+  const pedestal = document.createElement('div');
+  pedestal.className = 'hero-pedestal';
+  pedestal.setAttribute('aria-hidden', 'true');
+
+  wrap.append(prevBtn, carousel, pedestal, nextBtn);
 
   const heroTitleBox = document.createElement('div');
   heroTitleBox.className = 'hero-title-box';
   const heroTitle = document.createElement('h2');
   const heroSub = document.createElement('p');
-  const heroBarWrap = document.createElement('div');
-  heroBarWrap.className = 'hero-progress-row';
-  const heroBar = document.createElement('div');
-  heroBar.className = 'overview-bar';
-  const heroBarFill = document.createElement('span');
-  heroBar.appendChild(heroBarFill);
-  const heroCount = document.createElement('span');
-  heroCount.className = 'hero-count tabular';
-  heroBarWrap.append(heroBar, heroCount);
-  heroTitleBox.append(heroTitle, heroSub, heroBarWrap);
+  heroTitleBox.append(heroTitle, heroSub);
 
   prevBtn.addEventListener('click', () => stepSet(-1));
   nextBtn.addEventListener('click', () => stepSet(1));
@@ -229,9 +195,40 @@ export function renderHome(
 
   heroStage.append(heroMetaRow, wrap, heroTitleBox);
 
-  // --- BLOC 3 : ACTIONS PRINCIPALES PROPRES ---
+  // --- BLOC 3 : JAUGE DE VITALITÉ SIGNATURE + CTA + 2 TUILES ---
   const ctaBlock = document.createElement('div');
   ctaBlock.className = 'home-cta-block';
+
+  const staminaCapsule = document.createElement('div');
+  staminaCapsule.className = 'stamina-capsule';
+  staminaCapsule.dataset.testid = 'vitality';
+
+  const staminaIcon = document.createElement('span');
+  staminaIcon.className = 'stamina-icon';
+  staminaIcon.setAttribute('aria-hidden', 'true');
+  staminaIcon.innerHTML = ICONS.hourglass;
+
+  const staminaTrack = document.createElement('div');
+  staminaTrack.className = 'stamina-segments';
+  const segFills = [];
+  for (let i = 0; i < CONFIG.VITALITY_MAX; i++) {
+    const seg = document.createElement('span');
+    seg.className = 'stamina-seg';
+    const fill = document.createElement('span');
+    fill.className = 'stamina-seg-fill';
+    seg.appendChild(fill);
+    segFills.push(fill);
+    staminaTrack.appendChild(seg);
+  }
+
+  const staminaMeta = document.createElement('div');
+  staminaMeta.className = 'stamina-meta';
+  const countEl = document.createElement('span');
+  countEl.className = 'stamina-count tabular';
+  const timerEl = document.createElement('span');
+  timerEl.className = 'stamina-timer tabular';
+  staminaMeta.append(countEl, timerEl);
+  staminaCapsule.append(staminaIcon, staminaTrack, staminaMeta);
 
   const openBtn = document.createElement('button');
   openBtn.type = 'button';
@@ -249,14 +246,32 @@ export function renderHome(
   const subcaption = document.createElement('p');
   subcaption.className = 'home-subcaption tabular';
 
-  const secondaryRow = document.createElement('div');
-  secondaryRow.className = 'home-secondary-row';
+  const tilesRow = document.createElement('div');
+  tilesRow.className = 'home-tiles';
 
   const detailBtn = document.createElement('button');
   detailBtn.type = 'button';
-  detailBtn.className = 'btn btn-secondary';
+  detailBtn.className = 'home-tile';
   detailBtn.dataset.testid = 'booster-details';
-  detailBtn.innerHTML = `${ICONS.sparkle}<span>Contenu & taux</span>`;
+  const detailIcon = document.createElement('span');
+  detailIcon.className = 'home-tile-icon home-tile-icon--pink';
+  detailIcon.innerHTML = ICONS.sparkle;
+  const detailBody = document.createElement('div');
+  detailBody.className = 'home-tile-body';
+  const detailTitle = document.createElement('span');
+  detailTitle.className = 'home-tile-title';
+  detailTitle.textContent = 'Contenu & taux';
+  const detailMeta = document.createElement('div');
+  detailMeta.className = 'home-tile-progress';
+  const detailBar = document.createElement('div');
+  detailBar.className = 'home-tile-bar';
+  const detailBarFill = document.createElement('span');
+  detailBar.appendChild(detailBarFill);
+  const heroCount = document.createElement('span');
+  heroCount.className = 'home-tile-sub tabular';
+  detailMeta.append(detailBar, heroCount);
+  detailBody.append(detailTitle, detailMeta);
+  detailBtn.append(detailIcon, detailBody);
   detailBtn.addEventListener('click', () => {
     const selected = store.getSelectedSet();
     if (!selected) return;
@@ -270,15 +285,27 @@ export function renderHome(
 
   const catalogBtn = document.createElement('button');
   catalogBtn.type = 'button';
-  catalogBtn.className = 'btn btn-secondary';
+  catalogBtn.className = 'home-tile';
   catalogBtn.dataset.testid = 'catalog-open';
-  catalogBtn.innerHTML = `${ICONS.layers}<span>Tous (${sets.length})</span>`;
+  const catalogIcon = document.createElement('span');
+  catalogIcon.className = 'home-tile-icon home-tile-icon--sky';
+  catalogIcon.innerHTML = ICONS.layers;
+  const catalogBody = document.createElement('div');
+  catalogBody.className = 'home-tile-body';
+  const catalogTitle = document.createElement('span');
+  catalogTitle.className = 'home-tile-title';
+  catalogTitle.textContent = 'Tous les boosters';
+  const catalogSub = document.createElement('span');
+  catalogSub.className = 'home-tile-pill tabular';
+  catalogSub.textContent = `${sets.length} séries`;
+  catalogBody.append(catalogTitle, catalogSub);
+  catalogBtn.append(catalogIcon, catalogBody);
   catalogBtn.addEventListener('click', () => {
     if (onOpenBoostersTab) onOpenBoostersTab();
   });
 
-  secondaryRow.append(detailBtn, catalogBtn);
-  ctaBlock.append(openBtn, subcaption, secondaryRow);
+  tilesRow.append(detailBtn, catalogBtn);
+  ctaBlock.append(staminaCapsule, openBtn, subcaption, tilesRow);
 
   root.append(topbar, heroStage, ctaBlock);
   container.appendChild(root);
@@ -324,8 +351,8 @@ export function renderHome(
 
     heroTitle.textContent = selected.name;
     heroSub.textContent = selected.subtitle || selected.category;
-    heroBarFill.style.width = `${pct}%`;
-    heroCount.textContent = `${ownedCount} / ${total}`;
+    detailBarFill.style.width = `${pct}%`;
+    heroCount.textContent = `${ownedCount}/${total}`;
   }
 
   function syncDynamic() {
@@ -334,26 +361,42 @@ export function renderHome(
     const v = settle(state.vitality, now);
     const remainingMs = msToNext(v, now);
     const countdown = formatCountdown(remainingMs);
+    const rechargePct =
+      v.charges >= CONFIG.VITALITY_MAX
+        ? 100
+        : Math.max(0, Math.min(100, ((CONFIG.RECHARGE_MS - remainingMs) / CONFIG.RECHARGE_MS) * 100));
 
     const allCards = sets.flatMap((s) => s.cards);
     const uniqueOwned = allCards.filter((c) => store.getQuantity(c.id) > 0).length;
     const totalXp = uniqueOwned * 2 + state.stats.packsOpened;
     const level = 1 + Math.floor(totalXp / 10);
     const xpPct = (totalXp % 10) * 10;
-    levelLabel.textContent = `Niv. ${level}`;
+    levelBadge.textContent = `Niv. ${level}`;
     xpFill.style.width = `${xpPct}%`;
-    totalCapsule.innerHTML = `${ICONS.crown}<span>${uniqueOwned} / ${allCards.length}</span>`;
+    totalCapsule.innerHTML = `${ICONS.crown}<span>${uniqueOwned}/${allCards.length}</span>`;
 
-    slotNodes.forEach((slot, i) => {
-      slot.classList.toggle('is-full', i < v.charges);
+    segFills.forEach((fill, i) => {
+      const seg = fill.parentElement;
+      if (i < v.charges) {
+        fill.style.width = '100%';
+        seg.classList.add('is-full');
+        seg.classList.remove('is-charging');
+      } else if (i === v.charges) {
+        fill.style.width = `${rechargePct.toFixed(1)}%`;
+        seg.classList.remove('is-full');
+        seg.classList.add('is-charging');
+      } else {
+        fill.style.width = '0%';
+        seg.classList.remove('is-full', 'is-charging');
+      }
     });
 
-    countEl.textContent = `${v.charges} / ${CONFIG.VITALITY_MAX} boosters`;
+    countEl.textContent = `${v.charges}/${CONFIG.VITALITY_MAX}`;
     if (v.charges >= CONFIG.VITALITY_MAX) {
       timerEl.textContent = 'Prêt';
       timerEl.classList.add('is-full');
     } else {
-      timerEl.textContent = `Recharge · ${countdown}`;
+      timerEl.textContent = countdown;
       timerEl.classList.remove('is-full');
     }
 
@@ -377,8 +420,8 @@ export function renderHome(
       openBtn.textContent = `Vide · Prochain dans ${countdown}`;
       subcaption.textContent =
         state.hourglasses > 0
-          ? `Utilise un sablier (−${CONFIG.HOURGLASS_MINUTES} min) ou + Libre pour ouvrir.`
-          : 'Utilise + Libre pour recharger immédiatement.';
+          ? `Utilise un sablier (−${CONFIG.HOURGLASS_MINUTES} min) ou + pour recharger.`
+          : 'Utilise + en haut à droite pour recharger immédiatement.';
     }
   }
 

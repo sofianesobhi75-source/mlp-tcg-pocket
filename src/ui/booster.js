@@ -67,7 +67,7 @@ export function createBoosterElement(set, { side = 'front' } = {}) {
     img.className = 'booster-art-img';
     img.src = set.packImage;
     img.alt = '';
-    img.decoding = 'async';
+    img.decoding = 'sync';
     img.draggable = false;
     img.addEventListener(
       'error',
@@ -107,7 +107,7 @@ export function createBoosterElement(set, { side = 'front' } = {}) {
     img.className = 'booster-cover-img';
     img.src = set.coverCardImage;
     img.alt = '';
-    img.decoding = 'async';
+    img.decoding = 'sync';
     img.draggable = false;
     img.addEventListener(
       'error',

@@ -51,17 +51,27 @@
   --radius-sheet: 26px;
   --radius-device: 44px;
 
-  /* Ombres teintées par couleur (Règle 16) */
+  /* Ombres teintées par couleur — néomorphisme doux façon TCG Pocket (Règle 16) */
   --shadow-twilight: 0 10px 24px hsla(var(--hue-base), 52%, 22%, 0.14);
   --shadow-card: 0 5px 14px hsla(var(--hue-base), 52%, 20%, 0.16);
+  --shadow-neu-raised:
+    -4px -4px 10px hsla(var(--hue-base), 100%, 100%, 0.92),
+    6px 8px 18px hsla(var(--hue-base), 46%, 24%, 0.11),
+    0 1px 0 hsla(var(--hue-base), 100%, 100%, 0.96) inset;
+  --shadow-neu-inset:
+    2px 3px 7px hsla(var(--hue-base), 44%, 26%, 0.12) inset,
+    -2px -2px 6px hsla(var(--hue-base), 100%, 100%, 0.85) inset;
   --shadow-pearl:
-    0 10px 24px hsla(var(--hue-base), 46%, 24%, 0.09),
-    0 2px 0 hsla(var(--hue-base), 42%, 82%, 0.9),
-    0 1px 0 hsla(var(--hue-base), 100%, 100%, 0.95) inset;
+    -3px -3px 10px hsla(var(--hue-base), 100%, 100%, 0.88),
+    0 10px 22px hsla(var(--hue-base), 46%, 24%, 0.1),
+    0 2px 0 hsla(var(--hue-base), 42%, 84%, 0.82),
+    0 1px 0 hsla(var(--hue-base), 100%, 100%, 0.96) inset;
   --shadow-lift: 0 14px 32px hsla(var(--hue-base), 54%, 18%, 0.22);
   --shadow-nav:
-    0 12px 28px hsla(var(--hue-base), 52%, 20%, 0.16),
-    0 2px 0 hsla(var(--hue-base), 42%, 82%, 0.72);
+    -4px -4px 12px hsla(var(--hue-base), 100%, 100%, 0.9),
+    0 14px 30px hsla(var(--hue-base), 50%, 20%, 0.18),
+    0 2px 0 hsla(var(--hue-base), 42%, 82%, 0.78),
+    0 1px 1px hsla(var(--hue-base), 100%, 100%, 0.98) inset;
   --shadow-pinkie:
     0 10px 22px rgba(232, 75, 147, 0.38),
     0 3px 0 #b8296c,

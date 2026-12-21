@@ -47,10 +47,10 @@
   position: relative;
   isolation: isolate;
   padding: 12px 10px 10px;
-  border-radius: 20px;
+  border-radius: 22px;
   background: var(--surface-pearl);
-  border: 1.5px solid hsla(var(--hue-base), 100%, 100%, 0.94);
-  box-shadow: var(--shadow-pearl);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.96);
+  box-shadow: var(--shadow-neu-raised);
   display: flex;
   flex-direction: column;
   align-items: center;

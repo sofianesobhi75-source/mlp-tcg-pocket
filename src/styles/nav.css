@@ -1,4 +1,4 @@
-/* Barre de navigation inférieure flottante à 4 onglets façon Pokémon TCG Pocket */
+/* Barre de navigation inférieure flottante néomorphique à 4 onglets façon Pokémon TCG Pocket */
 .bottom-nav {
   isolation: isolate;
   position: absolute;
@@ -6,16 +6,20 @@
   right: 12px;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 20;
-  height: 62px;
+  height: 64px;
   padding: 5px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   border-radius: var(--radius-pill);
-  background: hsla(var(--hue-base), 100%, 100%, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1.5px solid hsla(var(--hue-base), 100%, 100%, 0.96);
+  background: linear-gradient(
+    180deg,
+    hsla(var(--hue-base), 100%, 100%, 0.96) 0%,
+    hsla(var(--hue-base), 70%, 97%, 0.92) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid hsla(var(--hue-base), 100%, 100%, 0.98);
   box-shadow: var(--shadow-nav);
 }
 
@@ -35,8 +39,7 @@
   font-size: 11px;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease,
-    box-shadow 160ms ease;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .nav-tab:active {
@@ -44,27 +47,34 @@
 }
 
 .nav-tab svg {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   flex-shrink: 0;
 }
 
-/* Règle 9 : l'onglet actif ressort légèrement */
+/* Règle 9 : l'onglet actif ressort avec lueur rose MLP et texte blanc net */
 .nav-tab[aria-selected='true'] {
   background: linear-gradient(
     180deg,
     #ff78b8 0%,
     #f55da4 30%,
     var(--pinkie) 68%,
-    #d6367e 100%
+    #cf317a 100%
   );
   color: var(--white);
   font-weight: 700;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(232, 75, 147, 0.38);
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 18px rgba(232, 75, 147, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.45) inset;
+}
+
+.nav-tab[aria-selected='true'] svg,
+.nav-tab[aria-selected='true'] span {
+  color: var(--white);
 }
 
 .nav-tab[aria-selected='false']:hover {
-  background: var(--cloud);
+  background: hsla(var(--hue-base), 56%, 94%, 0.9);
   color: var(--twilight);
 }

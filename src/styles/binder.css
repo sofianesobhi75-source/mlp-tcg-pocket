@@ -25,12 +25,13 @@
   height: 36px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--twilight-line);
-  background: var(--white);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.96);
+  background: var(--surface-pearl);
   color: var(--twilight);
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 14px;
+  box-shadow: var(--shadow-neu-raised);
   cursor: pointer;
 }
 
@@ -111,6 +112,7 @@
   height: 9px;
   border-radius: var(--radius-pill);
   background: var(--cloud-deep);
+  box-shadow: var(--shadow-neu-inset);
   overflow: hidden;
 }
 
@@ -157,12 +159,12 @@
   height: 42px;
   padding: 0 38px 0 38px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--twilight-line);
-  background: var(--white);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.85);
+  background: var(--cloud);
   color: var(--twilight);
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(38, 27, 82, 0.05) inset;
+  box-shadow: var(--shadow-neu-inset);
 }
 
 .binder-search::placeholder {
@@ -220,9 +222,10 @@
   min-height: 36px;
   padding: 0 11px;
   border-radius: var(--radius-pill);
-  background: var(--white);
+  background: var(--surface-pearl);
   color: var(--twilight-soft);
-  border: 1.5px solid var(--twilight-line);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.94);
+  box-shadow: 0 3px 8px hsla(var(--hue-base), 46%, 24%, 0.08);
   font-weight: 800;
   font-size: 12px;
   white-space: nowrap;
@@ -257,13 +260,13 @@
   opacity: 0.78;
 }
 
-/* Page d'album (grille pochette numérotée) */
+/* Page d'album (grille pochette numérotée néomorphique) */
 .binder-page {
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
+  background: hsla(var(--hue-base), 62%, 96%, 0.72);
+  border: 1px solid hsla(var(--hue-base), 100%, 100%, 0.94);
+  border-radius: 22px;
   padding: 10px;
-  box-shadow: 0 4px 18px rgba(38, 27, 82, 0.06) inset;
+  box-shadow: var(--shadow-neu-inset);
 }
 
 .binder-grid {
@@ -314,13 +317,14 @@
 
 .binder-cell--missing {
   background:
-    radial-gradient(circle at 50% 42%, hsla(var(--hue-base), 100%, 100%, 0.45), transparent 70%),
+    radial-gradient(circle at 50% 42%, hsla(var(--hue-base), 100%, 100%, 0.42), transparent 70%),
     repeating-linear-gradient(
       -45deg,
       var(--slot) 0 8px,
       var(--slot-stripe) 8px 16px
     );
-  border: 1.5px dashed hsla(var(--hue-base), 50%, 21%, 0.22);
+  border: 1.5px dashed hsla(var(--hue-base), 50%, 21%, 0.2);
+  box-shadow: var(--shadow-neu-inset);
   display: flex;
   flex-direction: column;
   align-items: center;
