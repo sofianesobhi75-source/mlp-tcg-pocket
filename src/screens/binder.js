@@ -6,6 +6,7 @@
  * - Grille paysage 2 colonnes pour Histoire, album 3 colonnes sinon.
  */
 import { CONFIG } from '../config.js';
+import { getUniqueCards } from '../data/loader.js';
 import { createCardElement } from '../ui/card.js';
 import { ICONS, renderRarityIcon, renderTypeIcon } from '../ui/icons.js';
 import { openBinderFiltersSheet, openExchangeSheet, openInspectModal } from '../ui/modal.js';
@@ -44,7 +45,8 @@ export function renderBinder(
   setSelect.setAttribute('aria-label', 'Choisir une extension');
   setSelect.dataset.testid = 'binder-set-select';
 
-  const allTotalCount = sets.reduce((sum, s) => sum + s.cards.length, 0);
+  const uniqueAllCards = getUniqueCards(sets);
+  const allTotalCount = uniqueAllCards.length;
   if (sets.length > 1) {
     const allOpt = document.createElement('option');
     allOpt.value = ALL_SETS_ID;
@@ -172,7 +174,7 @@ export function renderBinder(
 
   function getActiveCards() {
     if (scopeId === ALL_SETS_ID) {
-      return sets.flatMap((s) => s.cards);
+      return uniqueAllCards;
     }
     return store.getSet(scopeId)?.cards || [];
   }

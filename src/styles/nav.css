@@ -25,6 +25,7 @@
 
 .nav-tab {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,9 +38,10 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 11px;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .nav-tab:active {
@@ -52,21 +54,23 @@
   flex-shrink: 0;
 }
 
-/* Règle 9 : l'onglet actif ressort avec lueur rose MLP et texte blanc net */
+/* Règle 9 : l'onglet actif ressort façon bouton bijou rose MLP */
 .nav-tab[aria-selected='true'] {
   background: linear-gradient(
     180deg,
-    #ff78b8 0%,
-    #f55da4 30%,
-    var(--pinkie) 68%,
-    #cf317a 100%
+    #ff79b9 0%,
+    #f24d9a 36%,
+    #df3080 74%,
+    #c6206c 100%
   );
+  border: 1px solid rgba(255, 224, 240, 0.65);
   color: var(--white);
   font-weight: 700;
   transform: translateY(-3px);
   box-shadow:
-    0 8px 18px rgba(232, 75, 147, 0.4),
-    0 1px 0 rgba(255, 255, 255, 0.45) inset;
+    0 8px 18px rgba(220, 48, 128, 0.36),
+    0 2px 0 #9f1f5b,
+    0 1px 0 rgba(255, 255, 255, 0.48) inset;
 }
 
 .nav-tab[aria-selected='true'] svg,

@@ -5,6 +5,7 @@
  *   3. 10 Boosters (avancement avec miniatures foil illustrées)
  */
 import { CONFIG } from '../config.js';
+import { getUniqueCards } from '../data/loader.js';
 import { createBoosterElement } from '../ui/booster.js';
 import { createCardElement } from '../ui/card.js';
 import { attachHolo } from '../ui/holo.js';
@@ -25,7 +26,7 @@ function getCollectorRank(uniqueOwned, totalCards) {
 const SEGMENTS = [
   { id: 'overview', label: 'Vitrine & stats' },
   { id: 'breakdown', label: 'Types & raretés' },
-  { id: 'sets', label: '10 Boosters' },
+  { id: 'sets', label: 'Boosters' },
 ];
 
 /**
@@ -46,7 +47,7 @@ export function renderProfile(container, { frame, store }) {
 
     const state = store.getState();
     const sets = store.getSets();
-    const allCards = sets.flatMap((s) => s.cards);
+    const allCards = getUniqueCards(sets);
     const totalCards = allCards.length;
     const uniqueOwned = allCards.filter((c) => store.getQuantity(c.id) > 0).length;
     const globalPct = totalCards > 0 ? Math.round((uniqueOwned / totalCards) * 100) : 0;

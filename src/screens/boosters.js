@@ -1,7 +1,8 @@
 /**
- * Onglet 2 — Boosters (catalogue complet des 10 séries, groupées par catégorie,
- * avec accès direct aux détails/taux et à l'ouverture).
+ * Onglet 2 — Boosters (catalogue complet des séries officielles et packs spéciaux,
+ * groupés par catégorie, avec accès direct aux détails/taux et à l'ouverture).
  */
+import { getUniqueCards } from '../data/loader.js';
 import { createBoosterElement } from '../ui/booster.js';
 import { ICONS } from '../ui/icons.js';
 import { openBoosterDetailSheet } from '../ui/modal.js';
@@ -15,7 +16,7 @@ export function renderBoosters(container, { frame, store, onSelectAndHome, onOpe
 
     const sets = store.getSets();
     const selectedId = store.getSelectedSet()?.id;
-    const allCards = sets.flatMap((s) => s.cards);
+    const allCards = getUniqueCards(sets);
     const totalOwned = allCards.filter((c) => store.getQuantity(c.id) > 0).length;
     const canOpen = store.canOpenPack(Date.now());
 

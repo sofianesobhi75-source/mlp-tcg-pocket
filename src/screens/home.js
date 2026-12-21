@@ -5,6 +5,7 @@
  * 3. Jauge de vitalité horizontale 2 segments + bouton d'ouverture + 2 tuiles raccourcis
  */
 import { CONFIG } from '../config.js';
+import { getUniqueCards } from '../data/loader.js';
 import { BRAND_BASE } from '../paths.js';
 import { formatCountdown, msToNext, settle } from '../engine/vitality.js';
 import { createBoosterElement } from '../ui/booster.js';
@@ -22,6 +23,7 @@ export function renderHome(
   container.innerHTML = '';
 
   const sets = store.getSets();
+  const uniqueAllCards = getUniqueCards(sets);
   const root = document.createElement('section');
   root.className = 'home-screen';
 
@@ -327,10 +329,17 @@ export function renderHome(
 
     ignoreScroll = true;
     const left = targetSlide.offsetLeft - (carousel.clientWidth - targetSlide.offsetWidth) / 2;
-    carousel.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+    if (smooth) {
+      carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    } else {
+      const prevBehavior = carousel.style.scrollBehavior;
+      carousel.style.scrollBehavior = 'auto';
+      carousel.scrollLeft = Math.max(0, left);
+      carousel.style.scrollBehavior = prevBehavior;
+    }
     window.setTimeout(() => {
       ignoreScroll = false;
-    }, smooth ? 360 : 60);
+    }, smooth ? 360 : 80);
   }
 
   function syncSetSelection() {
@@ -366,14 +375,13 @@ export function renderHome(
         ? 100
         : Math.max(0, Math.min(100, ((CONFIG.RECHARGE_MS - remainingMs) / CONFIG.RECHARGE_MS) * 100));
 
-    const allCards = sets.flatMap((s) => s.cards);
-    const uniqueOwned = allCards.filter((c) => store.getQuantity(c.id) > 0).length;
+    const uniqueOwned = uniqueAllCards.filter((c) => store.getQuantity(c.id) > 0).length;
     const totalXp = uniqueOwned * 2 + state.stats.packsOpened;
     const level = 1 + Math.floor(totalXp / 10);
     const xpPct = (totalXp % 10) * 10;
     levelBadge.textContent = `Niv. ${level}`;
     xpFill.style.width = `${xpPct}%`;
-    totalCapsule.innerHTML = `${ICONS.crown}<span>${uniqueOwned}/${allCards.length}</span>`;
+    totalCapsule.innerHTML = `${ICONS.crown}<span>${uniqueOwned}/${uniqueAllCards.length}</span>`;
 
     segFills.forEach((fill, i) => {
       const seg = fill.parentElement;
@@ -413,11 +421,11 @@ export function renderHome(
     const selected = store.getSelectedSet();
     if (v.charges > 0) {
       openBtn.disabled = false;
-      openBtn.textContent = `Ouvrir ${selected?.code || 'un booster'}`;
+      openBtn.innerHTML = `${ICONS.sparkle}<span>Ouvrir ${selected?.code || 'un booster'}</span><span class="open-cta-cost tabular" aria-hidden="true">−1</span>`;
       subcaption.textContent = `5 cartes · +${CONFIG.POINTS_PER_PACK} pts & +1 sablier`;
     } else {
       openBtn.disabled = true;
-      openBtn.textContent = `Vide · Prochain dans ${countdown}`;
+      openBtn.innerHTML = `<span>Vide · Prochain dans ${countdown}</span>`;
       subcaption.textContent =
         state.hourglasses > 0
           ? `Utilise un sablier (−${CONFIG.HOURGLASS_MINUTES} min) ou + pour recharger.`

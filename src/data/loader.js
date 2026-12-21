@@ -366,6 +366,81 @@ export function normalizeDatabase(payload) {
 }
 
 /**
+ * Construit les packs spéciaux thématiques à partir des cartes uniques déjà chargées.
+ * @param {Array<object>} baseSets
+ * @returns {Array<object>}
+ */
+function buildSpecialPacks(baseSets) {
+  const uniqueMap = new Map();
+  for (const set of baseSets) {
+    for (const card of set.cards) {
+      if (!uniqueMap.has(card.id)) uniqueMap.set(card.id, card);
+    }
+  }
+  const allUniqueCards = Array.from(uniqueMap.values());
+  const specials = [];
+
+  for (const spec of CONFIG.SPECIAL_PACKS || []) {
+    let cards = [];
+    if (spec.filterType === 'alt') {
+      cards = allUniqueCards.filter((c) => c.isAlt);
+    } else if (spec.filterType === 'scene') {
+      cards = allUniqueCards.filter((c) => c.type === 'Scene');
+    } else if (spec.filterType === 'story') {
+      cards = allUniqueCards.filter((c) => c.type === 'Story');
+    } else {
+      cards = [...allUniqueCards];
+    }
+    if (cards.length === 0) continue;
+
+    const typeCounts = {};
+    for (const card of cards) {
+      typeCounts[card.type] = (typeCounts[card.type] || 0) + 1;
+    }
+    const featuredCards = pickFeaturedCards(cards);
+    const fallbackCover = featuredCards[0]?.image || cards[cards.length - 1]?.image || null;
+
+    specials.push({
+      id: spec.id,
+      code: spec.code,
+      name: spec.name,
+      shortTitle: spec.shortTitle,
+      subtitle: spec.subtitle,
+      category: spec.category,
+      hue: spec.hue,
+      isSpecial: true,
+      packImage: null,
+      coverCardImage: spec.coverCardFile
+        ? `${CARDS_BASE}${encodeURIComponent(spec.coverCardFile)}`
+        : fallbackCover,
+      typeCounts,
+      featuredCards,
+      cards,
+    });
+  }
+
+  return specials;
+}
+
+/**
+ * Retourne la liste dédupliquée des cartes uniques à travers toutes les extensions.
+ * @param {Array<object>} sets
+ * @returns {Array<object>}
+ */
+export function getUniqueCards(sets) {
+  const seen = new Set();
+  const list = [];
+  for (const set of sets) {
+    for (const card of set.cards) {
+      if (seen.has(card.id)) continue;
+      seen.add(card.id);
+      list.push(card);
+    }
+  }
+  return list;
+}
+
+/**
  * Charge MLP-DB.json depuis public/data/ ou bascule sur les données de démo.
  * @returns {Promise<{ sets: Array, source: 'file' | 'demo' }>}
  */
@@ -376,21 +451,24 @@ export async function loadDB() {
       console.info(
         '[MLP TCG Pocket] Aucun fichier MLP-DB.json détecté : mode démonstration activé (30 cartes).',
       );
-      return { sets: demoSets(), source: 'demo' };
+      const demo = demoSets();
+      return { sets: [...demo, ...buildSpecialPacks(demo)], source: 'demo' };
     }
     const payload = await response.json();
-    const sets = normalizeDatabase(payload);
-    if (sets.length === 0) {
+    const baseSets = normalizeDatabase(payload);
+    if (baseSets.length === 0) {
       console.info(
         '[MLP TCG Pocket] MLP-DB.json ne contient aucune extension exploitable : mode démonstration activé.',
       );
-      return { sets: demoSets(), source: 'demo' };
+      const demo = demoSets();
+      return { sets: [...demo, ...buildSpecialPacks(demo)], source: 'demo' };
     }
-    return { sets, source: 'file' };
+    return { sets: [...baseSets, ...buildSpecialPacks(baseSets)], source: 'file' };
   } catch {
     console.info(
       '[MLP TCG Pocket] Chargement de MLP-DB.json indisponible : mode démonstration activé (30 cartes).',
     );
-    return { sets: demoSets(), source: 'demo' };
+    const demo = demoSets();
+    return { sets: [...demo, ...buildSpecialPacks(demo)], source: 'demo' };
   }
 }

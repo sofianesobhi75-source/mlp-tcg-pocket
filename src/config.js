@@ -279,6 +279,53 @@ const KNOWN_SETS = Object.freeze({
   }),
 });
 
+const SPECIAL_PACKS = Object.freeze([
+  Object.freeze({
+    id: 'sp-alt',
+    code: 'ALT',
+    name: 'ALT · Édition Secrète ※',
+    shortTitle: 'Édition Secrète ※',
+    subtitle: 'Variantes alternatives brillantes',
+    category: 'Packs spéciaux',
+    hue: 292,
+    coverCardFile: '※BP01-RR01.webp',
+    filterType: 'alt',
+  }),
+  Object.freeze({
+    id: 'sp-scenes',
+    code: 'SCN',
+    name: 'SCN · Scènes d’Equestria',
+    shortTitle: 'Scènes d’Equestria',
+    subtitle: 'Cartes Scène à dos illustré',
+    category: 'Packs spéciaux',
+    hue: 164,
+    coverCardFile: '※SD01-ER01D.webp',
+    filterType: 'scene',
+  }),
+  Object.freeze({
+    id: 'sp-stories',
+    code: 'STR',
+    name: 'STR · Histoires d’Equestria',
+    shortTitle: 'Histoires d’Equestria',
+    subtitle: 'Cartes Histoire au format paysage',
+    category: 'Packs spéciaux',
+    hue: 262,
+    coverCardFile: 'BP02-SR01.webp',
+    filterType: 'story',
+  }),
+  Object.freeze({
+    id: 'sp-allstars',
+    code: 'ALL',
+    name: 'ALL · All-Stars Equestria',
+    shortTitle: 'All-Stars Equestria',
+    subtitle: 'Toutes les cartes réunies',
+    category: 'Packs spéciaux',
+    hue: 328,
+    coverCardFile: '※PR07.webp',
+    filterType: 'all',
+  }),
+]);
+
 export const CONFIG = Object.freeze({
   RARITIES,
   RARITY_LABELS,
@@ -303,6 +350,7 @@ export const CONFIG = Object.freeze({
   WHEEL_COUNT: 10,
   RARITY_ALIASES,
   KNOWN_SETS,
+  SPECIAL_PACKS,
   STORAGE_KEY: 'mlp-tcg-pocket:v1',
   STATE_VERSION: 1,
 });

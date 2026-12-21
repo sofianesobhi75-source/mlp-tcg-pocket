@@ -35,8 +35,8 @@
   --mint-deep: #167355;
 
   /* Typographie */
-  --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
-  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Alignement unifié (Règle 1 : Fewer alignment lines) */
@@ -73,10 +73,26 @@
     0 2px 0 hsla(var(--hue-base), 42%, 82%, 0.78),
     0 1px 1px hsla(var(--hue-base), 100%, 100%, 0.98) inset;
   --shadow-pinkie:
-    0 10px 22px rgba(232, 75, 147, 0.38),
-    0 3px 0 #b8296c,
-    0 1px 0 rgba(255, 255, 255, 0.48) inset;
-  --shadow-cta: var(--shadow-pinkie);
+    0 10px 24px rgba(232, 75, 147, 0.36),
+    0 4px 0 #a3205d,
+    0 1px 0 rgba(255, 255, 255, 0.56) inset;
+  --shadow-btn-primary:
+    0 10px 24px rgba(220, 48, 128, 0.34),
+    0 4px 0 #9f1f5b,
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  --shadow-btn-primary-active:
+    0 4px 10px rgba(220, 48, 128, 0.28),
+    0 1px 0 #9f1f5b,
+    0 1px 0 rgba(255, 255, 255, 0.42) inset;
+  --shadow-btn-porcelain:
+    0 6px 14px hsla(var(--hue-base), 46%, 24%, 0.09),
+    0 3px 0 hsla(var(--hue-base), 36%, 80%, 0.92),
+    0 1px 0 hsla(var(--hue-base), 100%, 100%, 0.98) inset;
+  --shadow-btn-porcelain-active:
+    0 2px 6px hsla(var(--hue-base), 46%, 24%, 0.08),
+    0 1px 0 hsla(var(--hue-base), 36%, 80%, 0.92),
+    0 1px 0 hsla(var(--hue-base), 100%, 100%, 0.92) inset;
+  --shadow-cta: var(--shadow-btn-primary);
   --shadow-sky: 0 4px 12px rgba(52, 174, 224, 0.28);
   --shadow-crown: 0 4px 12px rgba(234, 181, 40, 0.34);
   --shadow-mint: 0 6px 16px rgba(93, 211, 172, 0.44);
